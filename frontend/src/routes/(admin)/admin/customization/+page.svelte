@@ -30,6 +30,10 @@
   let secondaryColorLight = $state('')
   let secondaryColorDark = $state('')
   let homepageUrl = $state('')
+  // Same limits as HomeText and HomeBanner in app_settings.py: past them the
+  // backend refuses the whole save.
+  const HOME_TEXT_MAX_LENGTH = 200
+  const HOME_BANNER_MAX_LENGTH = 1000
   // Keyed by locale, a locale left empty takes the text of another one.
   let homeTitle = $state<HomeTexts>({})
   let homePromptPlaceholder = $state<HomeTexts>({})
@@ -341,6 +345,7 @@
               component: 'input',
               type: 'text',
               id: 'input',
+              maxlength: HOME_TEXT_MAX_LENGTH,
               label: m['admin.settings.customization.home.titleLabel']()
             }}
           />
@@ -351,6 +356,7 @@
               component: 'input',
               type: 'text',
               id: 'input',
+              maxlength: HOME_TEXT_MAX_LENGTH,
               label: m['admin.settings.customization.home.promptPlaceholderLabel']()
             }}
           />
@@ -361,6 +367,7 @@
               component: 'textarea',
               id: 'input',
               rows: 4,
+              maxlength: HOME_BANNER_MAX_LENGTH,
               label: m['admin.settings.customization.home.bannerLabel'](),
               help: m['admin.settings.customization.home.bannerHint']()
             }}
