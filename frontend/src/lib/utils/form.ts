@@ -6,6 +6,7 @@ import type {
   FormInputProps,
   FormRadioGroupProps,
   FormSelectProps,
+  FormTextareaProps,
   FormToggleProps,
   FormTranslateProps
 } from '$components/form'
@@ -25,6 +26,7 @@ export type JSONSchema = BaseJSONSchema & {
 
 export type AnyFormItemComponent =
   | 'input'
+  | 'textarea'
   | 'select'
   | 'toggle'
   | 'checkbox'
@@ -51,6 +53,7 @@ export type Option<T> = { value: T; label: string; help?: string }
 
 export type AnyFormItemProps =
   | FormInputProps
+  | FormTextareaProps
   | FormSelectProps
   | FormToggleProps
   | FormCheckboxProps
