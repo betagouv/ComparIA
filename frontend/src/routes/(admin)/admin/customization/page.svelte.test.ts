@@ -47,6 +47,7 @@ const settings = (votesObjective: number): AppSettingsPublic => ({
   homepage_url: null,
   home_title: { fr: 'Posez votre question' },
   home_prompt_placeholder: {},
+  home_banner: {},
   publish_frequency: 'off',
   publish_hour: 3,
   publish_timezone: 'UTC',
