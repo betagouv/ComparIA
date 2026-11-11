@@ -307,7 +307,7 @@ describe('audience measurement', () => {
     expect(html).toContain('var u = "https://stats.test" + \'/\'')
     expect(html).toContain('_paq.push([\'setSiteId\', "42"])')
     expect(html).toContain('src="https://stats.test/matomo.php?idsite=42&amp;rec=1"')
-    expect(html).toContain("location.origin + '/invite/<redacted>'")
+    expect(html).toContain("location.origin + instancePath + '/invite/<redacted>'")
   })
 
   it('leaves Matomo out until the visitor answers', async () => {

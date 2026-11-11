@@ -1,8 +1,17 @@
-import { fillMatomoPlaceholder, measurementInUse } from '$lib/matomo'
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// The Instance path the app is mounted under, '' when there is none.
+const { base } = vi.hoisted(() => ({ base: { value: '' } }))
+vi.mock('$app/paths', () => ({ resolve: (path: string) => `${base.value}${path}` }))
+
+const { fillMatomoPlaceholder, measurementInUse } = await import('$lib/matomo')
 
 describe('Matomo tracker', () => {
+  beforeEach(() => {
+    base.value = ''
+  })
+
   it('keeps an opt-out from one page to the next', () => {
     const template = readFileSync(new URL('./app.html', import.meta.url), 'utf8')
     const page = fillMatomoPlaceholder(template, { url: 'https://stats.test', id: '1' }, true)
@@ -53,6 +62,38 @@ describe('Matomo tracker', () => {
       expect(page).not.toContain('matomo-config')
       expect(page).not.toContain('<!-- matomo')
     }
+  })
+
+  // The inline script of the page, as the browser would run it, for an
+  // Instance served under `prefix`.
+  function trackedCalls(pathname: string, prefix: string) {
+    base.value = prefix
+    const template = readFileSync(new URL('./app.html', import.meta.url), 'utf8')
+    const page = fillMatomoPlaceholder(template, { url: 'https://stats.test', id: '1' }, true)
+    const script = page.match(/<!-- Matomo -->\s*<script nonce="[^"]*">([\s\S]*?)<\/script>/)![1]
+    const window: { _paq?: unknown[][] } = {}
+    const document = {
+      createElement: () => ({}),
+      getElementsByTagName: () => [{ parentNode: { insertBefore: () => {} } }]
+    }
+    const location = { pathname, origin: 'https://arene.test' }
+    new Function('window', 'document', 'location', script)(window, document, location)
+    return window._paq!
+  }
+
+  it('keeps the invite token off Matomo, with or without an Instance path', () => {
+    expect(trackedCalls('/invite/secret', '')).toContainEqual([
+      'setCustomUrl',
+      'https://arene.test/invite/<redacted>'
+    ])
+    expect(trackedCalls('/fr/invite/secret', '/fr')).toContainEqual([
+      'setCustomUrl',
+      'https://arene.test/fr/invite/<redacted>'
+    ])
+  })
+
+  it('reports the other pages as they are', () => {
+    expect(trackedCalls('/fr/models', '/fr').some(([name]) => name === 'setCustomUrl')).toBe(false)
   })
 })
 
