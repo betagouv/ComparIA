@@ -14,6 +14,7 @@ const { request, countRequest, privateEnv } = vi.hoisted(() => ({
 vi.mock('$env/dynamic/private', () => ({ env: privateEnv }))
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
 vi.mock('$lib/fastapi-client', () => ({ api: { request }, UnauthorizedError: class {} }))
+vi.mock('$lib/localeCookie', () => ({}))
 vi.mock('$lib/i18n/runtime', () => ({ cookieMaxAge: 1000, defineCustomServerStrategy: () => {} }))
 vi.mock('$lib/i18n/server', () => ({
   paraglideMiddleware: (

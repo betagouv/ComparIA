@@ -1,3 +1,4 @@
+import '$lib/localeCookie'
 import { env } from '$env/dynamic/private'
 import { env as publicEnv } from '$env/dynamic/public'
 import { resolve } from '$app/paths'
@@ -12,7 +13,7 @@ import { serverMatomo } from '$lib/server/matomo'
 import type { Handle, HandleFetch, HandleServerError } from '@sveltejs/kit'
 import { redirect } from '@sveltejs/kit'
 import { sequence } from '@sveltejs/kit/hooks'
-import { withoutInstancePath } from '$lib/routing'
+import { instanceCookiePath, withoutInstancePath } from '$lib/routing'
 
 // Cookies the backend identifies a visitor by. Server-side requests go to the
 // API's internal origin, where the browser's cookies are not sent on their own.
@@ -227,7 +228,7 @@ export const paraglideHandle: Handle = ({ event, resolve }) => {
     if (locale !== event.cookies.get('PARAGLIDE_LOCALE')) {
       // Same lifetime as the cookie Paraglide sets in the browser.
       event.cookies.set('PARAGLIDE_LOCALE', locale, {
-        path: '/',
+        path: instanceCookiePath(),
         httpOnly: false,
         maxAge: cookieMaxAge
       })
@@ -237,6 +238,7 @@ export const paraglideHandle: Handle = ({ event, resolve }) => {
       transformPageChunk: ({ html }) => {
         return html
           .replaceAll('%lang%', locale)
+          .replaceAll('%instance_cookie_path%', instanceCookiePath())
           .replace('%scheme%', event.cookies.get('scheme') || 'system')
           .replace('%theme%', event.cookies.get('theme') || 'system')
       }
@@ -344,7 +346,7 @@ export const authWallHandle: Handle = async ({ event, resolve: render }) => {
   }
 
   if (!session.user) {
-    event.cookies.delete('auth_session', { path: '/' })
+    event.cookies.delete('auth_session', { path: instanceCookiePath() })
     redirect(302, loginUrl(event.url))
   }
 
