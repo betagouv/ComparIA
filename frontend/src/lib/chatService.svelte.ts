@@ -12,6 +12,7 @@ import type {
   UserMessageRead
 } from '$lib/generated/backend'
 import { m } from '$lib/i18n/messages'
+import { getLocale } from '$lib/i18n/runtime'
 import { COHORT_STORAGE_KEY } from '$lib/stores/cohortStore.svelte'
 import { createContext } from 'svelte'
 import { InternalError } from './fastapi-client'
@@ -23,7 +24,8 @@ export type Mode = 'random' | 'custom' | 'big-vs-small' | 'small-models'
 
 export interface APIModeAndPromptData {
   prompt_value: string
-  mode: Mode
+  /** A selection mode key, null for the backend's default mode. */
+  mode: string | null
   custom_models_selection: string[]
   tools: string[]
 }
@@ -227,6 +229,8 @@ export function getComparison<Id extends string | undefined>(comparisonId: Id) {
   let comparisonId_ = $state<Id>(comparisonId)
   let loading = $state(false)
   let promptError = $state<string>()
+  // The backend's key behind promptError, for callers that react to one.
+  let promptErrorKey = $state<string>()
   let promptWarnings = $state<string[]>()
   // Kept so "send anyway" resends the very same prompt: the backend serves the
   // verdict it already has for that text instead of moderating it again.
@@ -248,6 +252,7 @@ export function getComparison<Id extends string | undefined>(comparisonId: Id) {
   async function ask(url: string, body: Record<string, unknown>): Promise<boolean> {
     loading = true
     promptError = undefined
+    promptErrorKey = undefined
     promptWarnings = undefined
     const previousError = comparison?.error
     if (comparison) {
@@ -322,7 +327,8 @@ export function getComparison<Id extends string | undefined>(comparisonId: Id) {
         comparison.error = 'timeout'
         if (turn) turn.status = 'error'
       } else if (isArenaErrorKey((err as ApiError).detail)) {
-        promptError = arenaErrorMessage((err as ApiError).detail as string)
+        promptErrorKey = (err as ApiError).detail as string
+        promptError = arenaErrorMessage(promptErrorKey)
       } else {
         throw err
       }
@@ -359,6 +365,10 @@ export function getComparison<Id extends string | undefined>(comparisonId: Id) {
     },
     set promptError(v: string | undefined) {
       promptError = v
+      promptErrorKey = undefined
+    },
+    get promptErrorKey() {
+      return promptErrorKey
     },
     get promptWarnings() {
       return promptWarnings
@@ -391,8 +401,11 @@ export function getComparison<Id extends string | undefined>(comparisonId: Id) {
       return await ask('/arena/add_first_text', {
         prompt_value: args.prompt_value,
         mode: args.mode,
-        custom_models_selection: args.mode === 'custom' ? args.custom_models_selection : null,
+        custom_models_selection: args.custom_models_selection.length
+          ? args.custom_models_selection
+          : null,
         tools: args.tools,
+        locale: getLocale(),
         cohorts
       })
     },

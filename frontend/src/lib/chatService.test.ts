@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   getComparison,
   parseAPIComparison,
@@ -6,6 +6,7 @@ import {
   type Comparison
 } from './chatService.svelte'
 import { ValidationError } from './fastapi-client'
+import { getLocale } from './i18n/runtime'
 
 const streamed = vi.hoisted(() => [] as { url: string; body: Record<string, unknown> }[])
 const arena = vi.hoisted(() => ({
@@ -111,46 +112,58 @@ describe('retry', () => {
 })
 
 describe('askFirst', () => {
-  const ids = ['gemma', 'mistral']
+  const args = { prompt_value: 'Bonjour', tools: [] as string[] }
 
-  // This file runs in Node, which may have no sessionStorage.
-  beforeEach(() => {
-    vi.stubGlobal('sessionStorage', { getItem: () => '' })
-  })
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
-  it('sends the chosen model ids in manual mode', async () => {
+  function stubCohorts(value: string) {
+    vi.stubGlobal('sessionStorage', { getItem: () => value })
+  }
+
+  it('sends the mode key, the language and no selection when nothing is picked', async () => {
     streamed.length = 0
+    stubCohorts('pix')
 
-    await getComparison(undefined).askFirst({
-      mode: 'custom',
-      custom_models_selection: ids,
-      prompt_value: 'Bonjour',
-      web_search: false
+    await getComparison(undefined).askFirst({ ...args, mode: 'legal', custom_models_selection: [] })
+
+    expect(streamed[0].body).toMatchObject({
+      mode: 'legal',
+      custom_models_selection: null,
+      locale: getLocale(),
+      cohorts: 'pix'
     })
-
-    expect(streamed).toHaveLength(1)
-    expect(streamed[0].url).toBe('/arena/add_first_text')
-    expect(streamed[0].body).toMatchObject({ mode: 'custom', custom_models_selection: ids })
   })
 
-  it.each(['random', 'small-models', 'big-vs-small'] as const)(
-    'sends no model ids in %s mode, even if some are saved',
-    async (mode) => {
-      streamed.length = 0
+  it('sends the picked models in any mode that lets the visitor pick', async () => {
+    streamed.length = 0
+    stubCohorts('')
 
-      await getComparison(undefined).askFirst({
-        mode,
-        custom_models_selection: ids,
-        prompt_value: 'Bonjour',
-        web_search: false
-      })
+    await getComparison(undefined).askFirst({
+      ...args,
+      mode: 'champion',
+      custom_models_selection: ['a']
+    })
 
-      expect(streamed[0].body).toMatchObject({ mode, custom_models_selection: null })
-    }
-  )
+    expect(streamed[0].body).toMatchObject({ mode: 'champion', custom_models_selection: ['a'] })
+  })
+
+  it('tells the visitor and keeps the key when the mode is no longer on offer', async () => {
+    stubCohorts('')
+    arena.refusal = Object.assign(new Error('Error 400'), {
+      status: 400,
+      detail: 'mode_unavailable'
+    })
+
+    const chat = getComparison(undefined)
+    const sent = await chat.askFirst({ ...args, mode: 'gone', custom_models_selection: [] })
+
+    arena.refusal = undefined
+    expect(sent).toBe(false)
+    expect(chat.promptErrorKey).toBe('mode_unavailable')
+    expect(chat.promptError).toMatch(/mode/i)
+  })
 })
 
 describe('streamed chunks', () => {
