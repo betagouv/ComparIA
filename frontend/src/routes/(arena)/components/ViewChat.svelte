@@ -3,9 +3,10 @@
   import { Button, Icon, Tooltip } from '$components/dsfr'
   import TextPrompt from '$components/TextPrompt.svelte'
   import ToolCard from '$components/ToolCard.svelte'
-  import { getComparison, getModeInfos } from '$lib/chatService.svelte'
+  import { getComparison } from '$lib/chatService.svelte'
   import { getToolsContext } from '$lib/global.svelte'
   import { m } from '$lib/i18n/messages'
+  import { getSelectionModesContext } from '$lib/selectionModes.svelte'
   import { onDestroy } from 'svelte'
   import { GroupedMessages, PromptWarningModal, RevealArea, VoteModal } from '.'
   import IconList from './IconList.svelte'
@@ -27,8 +28,9 @@
   let voteReminder = $state(false)
   let voteReminderTimeout: ReturnType<typeof setTimeout> | undefined
 
-  const modeInfos = getModeInfos()
-  const mode = $derived(modeInfos.find((mode) => mode.value === comparator.comparison?.mode)!)
+  // Undefined once the mode is deleted, switched off, or not offered here.
+  const selectionModes = getSelectionModesContext()
+  const mode = $derived(selectionModes.find(comparator.comparison?.mode))
 
   const canContinue = $derived(
     !comparator.loading &&
@@ -119,15 +121,19 @@
         onRetry={comparator.retry}
         autoScroll={!comparator.comparison?.revealed}
       >
-        {#if idx === 0}
+        {#if idx === 0 && (mode || activeTools.length)}
           <div class="cg-border rounded-lg! py-2 px-3 grow border-dashed!">
             <p class="mb-1! text-xs! font-bold">{m['chatbot.parameters']()}</p>
             <div class="text-xs gap-2 flex">
-              <div class="cg-border rounded-lg! px-2 py-1">
-                <Icon icon={mode.icon} size="xs" class="text-primary" />
-                {mode.title}
-                <Tooltip id="mode-desc" text={mode.description} size="xs" />
-              </div>
+              {#if mode}
+                <div class="cg-border rounded-lg! px-2 py-1">
+                  <Icon icon={mode.icon} size="xs" class="text-primary" />
+                  {mode.label}
+                  {#if mode.description}
+                    <Tooltip id="mode-desc" text={mode.description} size="xs" />
+                  {/if}
+                </div>
+              {/if}
               {#if activeTools.length}
                 <Dropdown
                   id="dropdown-tools"
