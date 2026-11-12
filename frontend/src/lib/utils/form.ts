@@ -6,6 +6,7 @@ import type {
   FormInputProps,
   FormRadioGroupProps,
   FormSelectProps,
+  FormTagsInputProps,
   FormTextareaProps,
   FormToggleProps,
   FormTranslateProps
@@ -62,6 +63,7 @@ export type AnyFormItemProps =
   | FormRadioGroupProps
   | FormFieldsetItemProps
   | FormFieldsetListProps
+  | FormTagsInputProps
   | FormTranslateProps
 
 export type FormItemSnippetProps = {
@@ -73,6 +75,11 @@ export type FormItemSnippetProps = {
 
 function isSchema(value: unknown): value is JSONSchema {
   return !!value && typeof value === 'object'
+}
+
+// Plain text values (tags, domains): typed one by one, no fixed choices.
+function isFreeString(schema: JSONSchema): boolean {
+  return schema.type === 'string' && !schema.enum && !schema.format && !schema.$ref
 }
 
 function parseSchema(
@@ -175,6 +182,8 @@ function parseSchema(
         ...baseProps,
         component: 'checkbox-group'
       } as FormCheckboxGroupProps
+    } else if (isFreeString(inner)) {
+      return { ...baseProps, component: 'tags' }
     } else {
       return {
         ...baseProps,
