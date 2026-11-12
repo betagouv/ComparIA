@@ -15,6 +15,11 @@ from backend.admin.legal import (
     PublishLegalDocumentBody,
 )
 from backend.admin.llms.health import LLMHealth
+from backend.admin.selection_modes.models import (
+    SelectionModeOrder,
+    SelectionModePreview,
+    SelectionModeTemplate,
+)
 from utils.database.models.app_settings import AppSettingsPatch, AppSettingsPublic
 from utils.database.models.auth import UserPublic, UserUpsert
 from utils.database.models.dataset_check import DatasetCheckPublic, DatasetCheckUpsert
@@ -33,6 +38,13 @@ from utils.database.models.publish import (
     AdminPublishRun,
     AdminPublishStatus,
     PublishDestinationUpsert,
+)
+from utils.database.models.selection_mode import (
+    ModelFilter,
+    ModeViability,
+    SelectionModeAdmin,
+    SelectionModeRules,
+    SelectionModeUpsert,
 )
 from utils.database.models.suggestion import (
     AdminSuggestion,
