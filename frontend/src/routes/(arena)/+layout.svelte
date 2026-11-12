@@ -9,6 +9,7 @@
   import SignInModal from '$lib/components/SignInModal.svelte'
   import { provideToolsContext } from '$lib/global.svelte'
   import { m } from '$lib/i18n/messages'
+  import { initSelectionModesContext } from '$lib/selectionModes.svelte'
   import { setVoteTagsContext } from '$lib/voteTags'
   import type { LayoutProps } from './$types'
 
@@ -17,6 +18,7 @@
   initComparisonsContext(data.comparisons)
   setVoteTagsContext(data.voteTags)
   provideToolsContext(() => data.tools)
+  initSelectionModesContext(data.selectionModes)
   const auth = getAuthContext()
 
   let mainEl: HTMLElement | undefined = $state()
