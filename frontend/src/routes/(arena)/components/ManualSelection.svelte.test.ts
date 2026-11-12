@@ -1,3 +1,4 @@
+import { pickCurrentMode, type SelectionMode } from '$lib/selectionModes.svelte'
 import { globalContext } from '$lib/testing/mockContexts'
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
@@ -5,6 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ViewPrompt from './ViewPrompt.svelte'
 
 const toast = vi.hoisted(() => vi.fn())
+const fakes = vi.hoisted(() => ({ ctx: undefined as unknown }))
+vi.mock('$lib/selectionModes.svelte', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('$lib/selectionModes.svelte')>()),
+  getSelectionModesContext: () => fakes.ctx
+}))
 vi.mock('$lib/helpers/useToast.svelte', () => ({ useToast: toast }))
 vi.mock('$lib/global.svelte', async (importOriginal) => globalContext(importOriginal))
 vi.mock('$lib/authContext.svelte', () => ({
@@ -58,6 +64,42 @@ async function realClick(el: HTMLElement) {
   await Promise.resolve()
 }
 
+const mode = (key: string, label: string, extra: Partial<SelectionMode> = {}): SelectionMode => ({
+  key,
+  label,
+  short_label: label,
+  description: null,
+  icon: 'i-ri-dice-line',
+  is_default: false,
+  visitor_picks: 0,
+  tools_policy: 'visitor',
+  tool_keys: [],
+  llm_ids: null,
+  ...extra
+})
+
+const modes = [
+  mode('random', 'Aléatoire', { is_default: true }),
+  mode('small-models', 'Modèles frugaux'),
+  mode('big-vs-small', 'Petit contre grand'),
+  mode('custom', 'Sélection manuelle', { visitor_picks: 2, llm_ids: ['gemma', 'mistral', 'qwen'] })
+]
+
+/** Same rules as initSelectionModesContext, without the fetch. */
+function fakeModesContext(stored: string) {
+  const state = $state({ stored })
+  return {
+    modes,
+    get current() {
+      return pickCurrentMode(modes, state.stored)
+    },
+    get currentKey() {
+      return pickCurrentMode(modes, state.stored).key
+    },
+    select: (key: string) => (state.stored = key)
+  }
+}
+
 const props = { loading: false, suggestions: [] }
 
 describe('manual model selection', () => {
@@ -65,29 +107,29 @@ describe('manual model selection', () => {
     localStorage.clear()
     toast.mockClear()
     vi.stubGlobal('dsfr', () => ({ modal: { conceal: vi.fn() } }))
+    fakes.ctx = fakeModesContext('random')
   })
 
-  it.each([
-    ['random', /Aléatoire/],
-    ['small-models', /Modèles frugaux|Frugal/],
-    ['big-vs-small', /Petit contre grand|Grand|Big/]
-  ])('uses the chosen models when manual selection is picked from %s', async (start) => {
-    localStorage.setItem('mode', start)
-    const onPrompt = vi.fn()
-    const view = render(ViewPrompt, { ...props, onPrompt })
+  it.each(['random', 'small-models', 'big-vs-small'])(
+    'uses the chosen models when manual selection is picked from %s',
+    async (start) => {
+      fakes.ctx = fakeModesContext(start)
+      const onPrompt = vi.fn()
+      const view = render(ViewPrompt, { ...props, onPrompt })
 
-    await realClick(view.getByRole('menuitem', { name: /Sélection manuelle/, hidden: true }))
-    await fireEvent.click(view.getByLabelText(/Gemma 4 31B/, { selector: 'input' }))
-    await fireEvent.click(view.getByLabelText(/Mistral Small 4/, { selector: 'input' }))
+      await realClick(view.getByRole('menuitem', { name: /Sélection manuelle/, hidden: true }))
+      await fireEvent.click(view.getByLabelText(/Gemma 4 31B/, { selector: 'input' }))
+      await fireEvent.click(view.getByLabelText(/Mistral Small 4/, { selector: 'input' }))
 
-    await fireEvent.input(view.getByRole('textbox'), { target: { value: 'Bonjour' } })
-    await fireEvent.click(view.getByRole('button', { name: 'Envoyer' }))
+      await fireEvent.input(view.getByRole('textbox'), { target: { value: 'Bonjour' } })
+      await fireEvent.click(view.getByRole('button', { name: 'Envoyer' }))
 
-    expect(onPrompt).toHaveBeenCalledOnce()
-    expect(onPrompt).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: 'custom', custom_models_selection: ['gemma', 'mistral'] })
-    )
-  })
+      expect(onPrompt).toHaveBeenCalledOnce()
+      expect(onPrompt).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'custom', custom_models_selection: ['gemma', 'mistral'] })
+      )
+    }
+  )
 
   it('keeps manual mode when one model is chosen and validated', async () => {
     const onPrompt = vi.fn()
