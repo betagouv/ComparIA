@@ -61,8 +61,10 @@ from backend.config import (
 )
 from backend.errors import UnavailableLLMsSelectionError
 from backend.llms.data import LLMsData, get_llms_data, pick_replacement_model
+from backend.selection_modes.services import get_public_modes
 from backend.survey.dependencies import require_answered_questions
 from backend.tools.services import keep_offered_tools
+from backend.utils.locale import LocaleQuery
 from backend.utils.user import get_ip
 from backend.vote_tags.services import (
     UnknownVoteTagError,
@@ -74,6 +76,7 @@ from utils.database.models import (
     ComparisonCreate,
     ComparisonPublic,
     ComparisonRead,
+    SelectionModePublic,
     TurnPublic,
     TurnVoteAnnotate,
     TurnVoteChoice,
@@ -335,6 +338,18 @@ async def get_challenge(anonymous_user_hash: RequiredAnomymous) -> dict:
     if unvoted_comparisons(anonymous_user_hash) >= ALTCHA_UNVOTED_COMPARISONS:
         return generate_challenge(ALTCHA_HARD_MAX_NUMBER)
     return generate_challenge(ALTCHA_MAX_NUMBER)
+
+
+@router.get("/selection-modes")
+async def get_selection_modes(
+    locale: LocaleQuery, cohorts: str | None = None
+) -> list[SelectionModePublic]:
+    """
+    The selection modes on offer for this visitor, in menu order, with exactly
+    one marked as the default. `cohorts` is comma-separated, as sent to
+    `add_first_text`.
+    """
+    return await get_public_modes(locale, cohorts)
 
 
 @router.post(
