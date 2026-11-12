@@ -35,6 +35,7 @@ export type AnyFormItemComponent =
   | 'fieldset'
   | 'fieldset-item'
   | 'fieldset-list'
+  | 'tags'
   | 'translate'
   | 'upload' // FIXME To fully integrate
 
