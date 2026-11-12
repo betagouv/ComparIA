@@ -65,7 +65,7 @@ async def _test_steps_go_out_once_however_long_the_answer():
         events = [
             event
             async for event in streaming.stream_llm_response(
-                "a", SimpleNamespace(id="m"), None, 0, []
+                "a", SimpleNamespace(id="m", arena_tools=True), None, 0, []
             )
         ]
 
