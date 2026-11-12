@@ -68,9 +68,9 @@ from backend.selection_modes.services import (
     keep_known_cohorts,
     pick_replacement_model,
     resolve_mode,
+    tools_for_comparison,
 )
 from backend.survey.dependencies import require_answered_questions
-from backend.tools.services import keep_offered_tools
 from backend.utils.locale import LocaleQuery
 from backend.utils.user import get_ip
 from backend.vote_tags.services import (
@@ -421,7 +421,9 @@ async def add_first_text(
         raise mode_unavailable()
     # Stored and published with the comparison: only cohorts someone set up.
     cohorts = await keep_known_cohorts(args.cohorts)
-    enabled_tools = await keep_offered_tools(args.tools)
+    # Decided by the mode, not the client: a mode without tools ignores the
+    # list it was sent, and the comparison keeps what is stored here.
+    enabled_tools = await tools_for_comparison(mode, args.tools)
 
     assert_captcha_paid(args.altcha_token, anonymous_user_hash)
     check = await run_checks(
