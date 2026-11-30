@@ -313,6 +313,34 @@ def test_new_code_request_resets_verify_counter():
         assert r.status_code == 400
 
 
+def test_new_code_request_resets_verify_counter_over_ipv6():
+    """The counter is kept per /64, so the reset has to name the same bucket."""
+
+    async def always_wrong(**kwargs):
+        return None
+
+    with (
+        fake_router(verify_login_code=always_wrong) as (client, _fake),
+        trusted_proxies(1),
+    ):
+        headers = {"x-forwarded-for": "2001:db8:1:2:aaaa:bbbb:cccc:dddd"}
+        body = {"email": "student1@school.fr", "code": "000000"}
+        for _ in range(settings.AUTH_VERIFY_MAX_ATTEMPTS):
+            client.post("/auth/email/verify", json=body, headers=headers)
+        r = client.post("/auth/email/verify", json=body, headers=headers)
+        assert r.status_code == 429
+
+        r = client.post(
+            "/auth/email/request",
+            json={"email": "student1@school.fr", "altcha_payload": "x"},
+            headers=headers,
+        )
+        assert r.status_code == 204
+
+        r = client.post("/auth/email/verify", json=body, headers=headers)
+        assert r.status_code == 400
+
+
 def test_verify_lockout_is_scoped_per_ip():
     async def always_wrong(**kwargs):
         return None
@@ -528,6 +556,7 @@ def run():
     test_verify_fail_counter_is_isolated_per_email()
     test_successful_verify_clears_fail_counter()
     test_new_code_request_resets_verify_counter()
+    test_new_code_request_resets_verify_counter_over_ipv6()
     test_verify_lockout_is_scoped_per_ip()
     test_forwarded_for_is_ignored_without_trusted_proxies()
     test_per_email_verify_cap_trips_whatever_the_ip()
