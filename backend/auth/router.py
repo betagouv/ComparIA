@@ -444,7 +444,7 @@ async def email_request(body: EmailRequestBody, request: Request) -> None:
     # retry. The per-email request cap above still bounds total guesses.
     try:
         get_redis_client().delete(
-            REDIS_AUTH_VERIFY_FAIL.format(ip=ip, email=_hash(body.email))
+            REDIS_AUTH_VERIFY_FAIL.format(ip=ip_bucket(ip), email=_hash(body.email))
         )
     except Exception as e:
         logger.error(f"[AUTH] Redis rate limit check failed: {e}")
