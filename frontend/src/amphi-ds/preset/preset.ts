@@ -6,6 +6,7 @@ import {
   presetWind4,
   transformerDirectives
 } from 'unocss'
+import { button } from '../components/styles'
 import { fromEntries, getKeys } from '../utils/object'
 import { colorMixPalette } from './colors'
 
@@ -97,7 +98,7 @@ export default definePreset(() => {
         }
       }
     },
-    shortcuts: [],
-    safelist: []
+    shortcuts: [...button.shortcuts],
+    safelist: [...button.safelist]
   }
 })

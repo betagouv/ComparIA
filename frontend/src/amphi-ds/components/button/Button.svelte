@@ -1,0 +1,23 @@
+<script lang="ts">
+  import { buttonClass, type ButtonProps } from './button'
+
+  let {
+    text,
+    size = 'md',
+    variant = 'primary',
+    icon,
+    iconOnly = false,
+    iconPos = 'start',
+    type = 'button',
+    children,
+    ...props
+  }: ButtonProps = $props()
+</script>
+
+<button {...props} {type} class={[buttonClass({ variant, size }), props.class]}>
+  {#if icon && iconPos === 'start'}<span class={icon}></span>{/if}
+  <span class={{ 'sr-only': iconOnly }}>
+    {#if text}{text}{:else}{@render children?.()}{/if}
+  </span>
+  {#if icon && iconPos === 'end'}<span class={icon}></span>{/if}
+</button>
