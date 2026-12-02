@@ -1,0 +1,46 @@
+<script lang="ts" generics="AsButton extends boolean = false">
+  import type { ResolvedPathname } from '$app/types'
+  import { buttonClass } from '../button/button'
+  import { type LinkProps } from './link'
+
+  let {
+    text,
+    href,
+    hideExternalIcon = false,
+    button = false as AsButton,
+    size,
+    variant,
+    icon,
+    iconOnly,
+    iconPos,
+    children,
+    ...props
+  }: LinkProps<AsButton> = $props()
+
+  const external = $derived(!['/', '#'].some((c) => href.startsWith(c)))
+  const externalProps = $derived(
+    // FIXME ads: a11y (check mailto?) + i18N
+    external ? { rel: 'noopener external', target: '_blank', title: 'Open in new tab' } : {}
+  )
+</script>
+
+<a
+  {...externalProps}
+  {...props}
+  href={href as ResolvedPathname}
+  class={[
+    button
+      ? buttonClass({ variant, size })
+      : 'gap-1 inline-flex cursor-pointer items-center underline decoration-1 hover:decoration-2',
+    props.class
+  ]}
+>
+  {#if icon && iconPos !== 'end'}<span class={icon}></span>{/if}
+  <span class={{ 'sr-only': iconOnly }}>
+    {#if text}{text}{:else}{@render children?.()}{/if}
+  </span>
+  {#if icon && iconPos === 'end'}<span class={icon}></span>{/if}
+  {#if external && !hideExternalIcon}
+    <span class="i-lu-external-link"></span>
+  {/if}
+</a>
