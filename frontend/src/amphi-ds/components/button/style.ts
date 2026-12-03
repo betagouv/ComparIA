@@ -44,6 +44,13 @@ export const buttonShortcuts: Shortcut[] = [
       sm: 'px-2 py-1 focus-visible:outline-2',
       md: 'px-3 py-2 focus-visible:outline-3'
     }[size]
+  ]),
+  ...BUTTON_SIZES.map((size): [string, string] => [
+    `${BUTTON_BASE_CLASS}-${size}-icon-only`,
+    {
+      sm: 'p-1 focus-visible:outline-2',
+      md: 'p-2 focus-visible:outline-3'
+    }[size]
   ])
 ]
 
@@ -52,6 +59,9 @@ export default {
   safelist: [
     BUTTON_BASE_CLASS,
     ...BUTTON_VARIANTS.map((variant) => `${BUTTON_BASE_CLASS}-${variant}`),
-    ...BUTTON_SIZES.map((size) => `${BUTTON_BASE_CLASS}-${size}`)
+    ...BUTTON_SIZES.flatMap((size) => [
+      `${BUTTON_BASE_CLASS}-${size}`,
+      `${BUTTON_BASE_CLASS}-${size}-icon-only`
+    ])
   ]
 }

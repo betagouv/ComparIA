@@ -15,7 +15,7 @@
   }: ButtonProps = $props()
 </script>
 
-<button {...props} {type} class={[buttonClass({ variant, size }), props.class]}>
+<button {...props} {type} class={[buttonClass({ variant, size, iconOnly }), props.class]}>
   {#if icon && iconPos === 'start'}<Icon {icon} {size} />{/if}
   <span class={{ 'sr-only': iconOnly }}>
     {#if text}{text}{:else}{@render children?.()}{/if}

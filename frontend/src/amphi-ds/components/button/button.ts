@@ -8,12 +8,14 @@ export const BUTTON_SIZES = ['sm', 'md'] as const
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]
 export type ButtonSize = (typeof BUTTON_SIZES)[number]
 
-export function buttonClass(options: { variant?: ButtonVariant; size?: ButtonSize } = {}): string {
-  const { variant = 'primary', size = 'md' } = options
+export function buttonClass(
+  options: Pick<ButtonComponentProps, 'variant' | 'size' | 'iconOnly'> = {}
+): string {
+  const { variant = 'primary', size = 'md', iconOnly = false } = options
   return [
     BUTTON_BASE_CLASS,
     `${BUTTON_BASE_CLASS}-${variant}`,
-    `${BUTTON_BASE_CLASS}-${size}`
+    `${BUTTON_BASE_CLASS}-${size}${iconOnly ? '-icon-only' : ''}`
   ].join(' ')
 }
 
