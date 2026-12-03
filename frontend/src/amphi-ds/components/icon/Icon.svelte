@@ -1,14 +1,7 @@
 <script lang="ts">
-  import type { SvelteHTMLElements } from 'svelte/elements'
-  import type { IconClass } from './icon'
+  import { iconClass, type IconProps } from './icon'
 
-  type IconProps = {
-    icon: IconClass
-    src?: string | null
-    // size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg'
-  } & SvelteHTMLElements['span']
-
-  let { icon, src, ...props }: IconProps = $props()
+  let { icon, size, src, ...props }: IconProps = $props()
 
   // let src = $derived(src_ ? (src_.startsWith('/') ? api.getPublicUrl(src_) : src_) : src_)
 
@@ -19,7 +12,7 @@
   const role = $derived(props.role ?? (named ? 'img' : undefined))
   const ariaHidden = $derived(props['aria-hidden'] ?? (named ? undefined : true))
 
-  const classes = $derived(['inline-block', props.class])
+  const classes = $derived(['inline-block', iconClass({ size }), props.class])
 </script>
 
 {#if src}
