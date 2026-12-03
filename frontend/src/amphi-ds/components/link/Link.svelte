@@ -1,6 +1,7 @@
 <script lang="ts" generics="AsButton extends boolean = false">
   import type { ResolvedPathname } from '$app/types'
   import { buttonClass } from '../button/button'
+  import Icon from '../icon/Icon.svelte'
   import { type LinkProps } from './link'
 
   let {
@@ -30,16 +31,16 @@
   href={href as ResolvedPathname}
   class={[
     button
-      ? buttonClass({ variant, size })
+      ? buttonClass({ variant, size, iconOnly })
       : 'gap-1 inline-flex cursor-pointer items-center underline decoration-1 hover:decoration-2',
     props.class
   ]}
 >
-  {#if icon && iconPos !== 'end'}<span class={icon}></span>{/if}
+  {#if icon && iconPos !== 'end'}<Icon {icon} {size} />{/if}
   <span class={{ 'sr-only': iconOnly }}>
     {#if text}{text}{:else}{@render children?.()}{/if}
   </span>
-  {#if icon && iconPos === 'end'}<span class={icon}></span>{/if}
+  {#if icon && iconPos === 'end'}<Icon {icon} {size} />{/if}
   {#if external && !hideExternalIcon}
     <span class="i-lu-external-link"></span>
   {/if}
