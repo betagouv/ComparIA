@@ -54,7 +54,14 @@ export default definePreset(() => {
       return {
         ...theme,
         text: getThemeText(),
-        colors: getThemeColors()
+        colors: getThemeColors(),
+        breakpoint: {
+          sm: '36em',
+          md: '48em',
+          lg: '62em',
+          xl: '78em',
+          '2xl': '88em'
+        }
       }
     },
     shortcuts: [...button.shortcuts],
