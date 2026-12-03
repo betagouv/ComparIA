@@ -7,8 +7,8 @@ import {
   transformerDirectives
 } from 'unocss'
 import { button } from '../components/styles'
-import { fromEntries, getKeys } from '../utils/object'
 import { getThemeColors } from './colors'
+import { getThemeText } from './text'
 
 export default definePreset(() => {
   return {
@@ -27,11 +27,11 @@ export default definePreset(() => {
           ai: FileSystemIconLoader('./node_modules/@lobehub/icons-static-svg/icons')
         },
         customizations: {
-          customize(props) {
-            props.width = '1.1428571428571428em'
-            props.height = '1.1428571428571428em'
-            return props
-          }
+          // customize(props) {
+          //   props.width = '1.1428571428571428em'
+          //   props.height = '1.1428571428571428em'
+          //   return props
+          // }
         }
       })
     ],
@@ -51,34 +51,9 @@ export default definePreset(() => {
       }
     ],
     extendTheme: (theme) => {
-      // Swap default theme size by 1 unit base => sm, etc.
-      const textSizes = {
-        xs: {
-          fontSize: '0.625rem',
-          lineHeight: '1rem'
-        },
-        sm: 'xs',
-        base: 'sm',
-        lg: 'base',
-        xl: 'lg',
-        '2xl': 'xl',
-        '3xl': '2xl',
-        '4xl': '3xl',
-        '5xl': '4xl',
-        '6xl': '5xl',
-        '7xl': '6xl',
-        '8xl': '7xl',
-        '9xl': '8xl'
-      }
-
       return {
         ...theme,
-        text: fromEntries(
-          getKeys(textSizes).map((bp) => [
-            bp,
-            typeof textSizes[bp] === 'string' ? theme.text![textSizes[bp]] : textSizes[bp]
-          ])
-        ),
+        text: getThemeText(),
         colors: getThemeColors()
       }
     },
