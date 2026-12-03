@@ -1,0 +1,101 @@
+<script lang="ts">
+  import { m } from '../../utils/i18n'
+  import Button from '../button/Button.svelte'
+  import type { ModalProps } from './modal'
+
+  let {
+    open = $bindable(false),
+    choice = $bindable(undefined),
+    // size = 'md', // FIXME ads handle sizes and styles
+    onOpen,
+    onClose,
+    onBeforeClose,
+    trigger,
+    body,
+    children,
+    ...props
+  }: ModalProps = $props()
+
+  const _id = $props.id()
+  const id = $derived(props.id || _id)
+  const titleId = $derived(`${id}-title`)
+
+  let dialog: HTMLDialogElement | undefined = $state()
+
+  function show() {
+    if (!dialog || dialog.open) return
+    dialog.showModal()
+    choice = undefined
+    dialog.returnValue = ''
+    open = true
+    onOpen?.()
+  }
+
+  function close() {
+    if (!dialog?.open) return
+    dialog.close()
+  }
+
+  function requestClose(value: string = 'canceled') {
+    if (!dialog) return
+    // returnValue is not set until close event but need it in onBeforeClose
+    dialog.returnValue = value
+    dialog.requestClose(value)
+  }
+
+  function handleClose() {
+    open = false
+    choice = dialog!.returnValue || undefined
+    onClose?.(choice)
+  }
+
+  function handlerCancel(e: Event) {
+    const prevent = onBeforeClose?.(dialog!.returnValue || undefined) ?? false
+    if (prevent) e.preventDefault()
+  }
+
+  // The panel fills the dialog, so only clicks on the dialog itself come from the backdrop
+  function handleBackdropClick(event: MouseEvent) {
+    if (event.target === dialog) requestClose()
+  }
+
+  // Keeps the bound `open` prop in sync with external changes
+  $effect(() => {
+    if (!dialog) return
+    if (open && !dialog.open) show()
+    else if (!open && dialog.open) close()
+  })
+</script>
+
+{#if trigger}
+  {@render trigger({ 'aria-controls': id, onclick: show })}
+{/if}
+
+<dialog
+  {id}
+  bind:this={dialog}
+  class={['rounded-xl m-auto min-w-[300px]', props.class]}
+  aria-labelledby={titleId}
+  onclose={handleClose}
+  oncancel={handlerCancel}
+  onclick={handleBackdropClick}
+>
+  <div class="">
+    <div class="flex">
+      <Button
+        text={m['words.close']()}
+        icon="i-lu-x"
+        title={m['closeModal']()}
+        aria-controls={id}
+        onclick={() => requestClose()}
+        class="ms-auto"
+      />
+    </div>
+
+    {@render body(
+      { id, titleId },
+      { 'aria-controls': id, onclick: () => requestClose() },
+      requestClose
+    )}
+  </div>
+</dialog>
