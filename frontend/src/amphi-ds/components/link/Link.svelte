@@ -1,5 +1,6 @@
 <script lang="ts" generics="AsButton extends boolean = false">
   import type { ResolvedPathname } from '$app/types'
+  import { m } from '../../utils/i18n'
   import { buttonClass } from '../button/button'
   import Icon from '../icon/Icon.svelte'
   import { type LinkProps } from './link'
@@ -20,8 +21,14 @@
 
   const external = $derived(!['/', '#'].some((c) => href.startsWith(c)))
   const externalProps = $derived(
-    // FIXME ads: a11y (check mailto?) + i18N
-    external ? { rel: 'noopener external', target: '_blank', title: 'Open in new tab' } : {}
+    // FIXME ads: a11y (check mailto?)
+    external
+      ? {
+          rel: 'noopener external',
+          target: '_blank',
+          title: m['a11y.externalLink']({ text: text || '' })
+        }
+      : {}
   )
 </script>
 
