@@ -50,7 +50,7 @@ export default definePreset(() => {
       `
       }
     ],
-    extendTheme: (theme) => {
+    extendTheme: (theme: Theme) => {
       return {
         ...theme,
         text: getThemeText(),
@@ -61,6 +61,11 @@ export default definePreset(() => {
           lg: '62em',
           xl: '78em',
           '2xl': '88em'
+        },
+        radius: {
+          ...theme.radius,
+          '3xl': '1.25rem',
+          '4xl': '1.5rem'
         }
       }
     },
