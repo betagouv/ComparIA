@@ -1,4 +1,5 @@
 import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
+import type { Theme } from '@unocss/preset-wind4'
 import {
   definePreset,
   presetIcons,
@@ -66,6 +67,15 @@ export default definePreset(() => {
           ...theme.radius,
           '3xl': '1.25rem',
           '4xl': '1.5rem'
+        },
+        shadow: {
+          none: '0 0 rgb(0 0 0 / 0)',
+          DEFAULT: '0 4px 10px 0 rgba(51, 51, 51, 0.20)', // md
+          xs: '0 1px 3px 0 rgba(51, 51, 51, 0.10)',
+          md: '0 4px 10px 0 rgba(51, 51, 51, 0.20)',
+          lg: '0 4px 25px 0 rgba(51, 51, 51, 0.10)',
+          'primary-xs': '0 2px 1px 0 rgba(122, 140, 255, 0.12)',
+          'primary-md': '0 4px 10px 0 rgba(122, 140, 255, 0.30)'
         }
       }
     },
