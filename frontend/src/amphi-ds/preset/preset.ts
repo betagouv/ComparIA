@@ -8,7 +8,7 @@ import {
 } from 'unocss'
 import { button } from '../components/styles'
 import { fromEntries, getKeys } from '../utils/object'
-import { colorMixPalette } from './colors'
+import { getThemeColors } from './colors'
 
 export default definePreset(() => {
   return {
@@ -40,14 +40,7 @@ export default definePreset(() => {
       {
         getCSS: ({ theme }) => `
           :root {
-            --color-grey: #5e5e5e;
-            --color-blue: #4F4FFF;
-            --color-red: #FF696C;
-            --color-orange: #F98A55;
-            --color-yellow: #FFCC00;
-            --color-green: #19C870;
-
-            --color-primary: var(--color-blue);
+            --color-primary: #4F4FFF;
           }
 
           body {
@@ -86,16 +79,7 @@ export default definePreset(() => {
             typeof textSizes[bp] === 'string' ? theme.text![textSizes[bp]] : textSizes[bp]
           ])
         ),
-        colors: {
-          black: theme.colors!.black,
-          white: theme.colors!.white,
-          ...fromEntries(
-            ['grey', 'blue', 'red', 'orange', 'yellow', 'green', 'primary'].map((c) => [
-              c,
-              colorMixPalette(c)
-            ])
-          )
-        }
+        colors: getThemeColors()
       }
     },
     shortcuts: [...button.shortcuts],
