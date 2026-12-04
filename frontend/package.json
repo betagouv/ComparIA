@@ -23,6 +23,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
+    "@floating-ui/dom": "^1.8.0",
     "@iconify-json/ri": "^1.2.10",
     "@inlang/paraglide-js": "^2.29.1",
     "@lobehub/icons-static-svg": "^1.98.0",
