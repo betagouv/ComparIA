@@ -10,12 +10,18 @@
     iconOnly = false,
     iconPos = 'start',
     type = 'button',
+    elem = $bindable(),
     children,
     ...props
   }: ButtonProps = $props()
 </script>
 
-<button {...props} {type} class={[buttonClass({ variant, size, iconOnly }), props.class]}>
+<button
+  bind:this={elem}
+  {...props}
+  {type}
+  class={[buttonClass({ variant, size, iconOnly }), props.class]}
+>
   {#if icon && iconPos === 'start'}<Icon {icon} {size} />{/if}
   <span class={{ 'sr-only': iconOnly }}>
     {#if text}{text}{:else}{@render children?.()}{/if}

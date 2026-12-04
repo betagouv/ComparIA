@@ -1,5 +1,6 @@
 export { default as Button } from './button/Button.svelte'
 export { default as Icon } from './icon/Icon.svelte'
 export { default as Link } from './link/Link.svelte'
+export { default as Dropdown } from './dropdown/Dropdown.svelte'
 export { default as Modal } from './modal/Modal.svelte'
 export { default as Tooltip } from './tooltip/Tooltip.svelte'

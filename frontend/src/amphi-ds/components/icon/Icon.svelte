@@ -12,7 +12,7 @@
   const role = $derived(props.role ?? (named ? 'img' : undefined))
   const ariaHidden = $derived(props['aria-hidden'] ?? (named ? undefined : true))
 
-  const classes = $derived(['inline-block', iconClass({ size }), props.class])
+  const classes = $derived(['inline-block shrink-0', iconClass({ size }), props.class])
 </script>
 
 {#if src}

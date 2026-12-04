@@ -26,6 +26,7 @@ export type ButtonComponentProps = {
   icon?: IconClass
   iconOnly?: boolean
   iconPos?: 'start' | 'end'
+  elem?: HTMLButtonElement
 }
 
 export type ButtonProps = HTMLButtonAttributes & ButtonComponentProps
