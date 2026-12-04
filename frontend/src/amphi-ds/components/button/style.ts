@@ -1,16 +1,16 @@
 import type { Shortcut } from 'unocss'
 import { BUTTON_BASE_CLASS, BUTTON_SIZES, BUTTON_VARIANTS } from './button'
 
-const BASE_DISABLED = 'disabled:(bg-grey-100 border-grey-100 text-grey-300)'
+const BASE_DISABLED = 'disabled:(bg-grey-400 border-grey-400 text-grey)'
 
 export const buttonShortcuts: Shortcut[] = [
   [
     BUTTON_BASE_CLASS,
     [
       'inline-flex items-center justify-center gap-1',
-      'rounded-full font-medium',
+      'rounded-full font-medium text-sm',
       'cursor-pointer select-none',
-      'focus-visible:(outline-offset-2 outline-primary-500)',
+      'focus-visible:(outline-2 outline-offset-2 outline-primary)',
       'disabled:(cursor-not-allowed)',
       'motion-safe:(transition-colors)'
     ].join(' ')
@@ -19,38 +19,32 @@ export const buttonShortcuts: Shortcut[] = [
     `${BUTTON_BASE_CLASS}-${variant}`,
     {
       primary: [
-        'bg-primary border-1 border-primary text-white',
+        'bg-primary text-white',
         'not-disabled:hover:(bg-primary-600)',
-        'not-disabled:active:(bg-primary-700! border-primary-700)',
+        'not-disabled:active:(bg-primary-700!)',
         BASE_DISABLED
       ],
       secondary: [
-        'bg-black border-1 border-black text-white',
-        'not-disabled:hover:(bg-grey-700 border-grey-700)',
-        'not-disabled:active:(bg-grey-800! border-grey-800)',
+        'bg-black text-white',
+        'not-disabled:hover:(bg-grey-700)',
+        'not-disabled:active:(bg-grey-800!)',
         BASE_DISABLED
       ],
       tertiary: [
         'bg-white text-primary border-1 border-primary',
         'not-disabled:hover:(bg-primary-50)',
-        'not-disabled:active:(bg-primary-100! border-primary-700 text-primary-700)',
-        'disabled:(bg-grey-50 border-grey-100 text-grey-200)'
+        'not-disabled:active:(bg-primary-100! border-primary-700! text-primary-700)',
+        'disabled:(bg-grey-100 border-grey-400 text-grey)'
       ]
     }[variant].join(' ')
   ]),
   ...BUTTON_SIZES.map((size): [string, string] => [
     `${BUTTON_BASE_CLASS}-${size}`,
-    {
-      sm: 'px-2 py-1 focus-visible:outline-2',
-      md: 'px-3 py-2 focus-visible:outline-3'
-    }[size]
+    { sm: 'px-2 py-1', md: 'px-3 py-2', lg: 'px-4 py-3' }[size]
   ]),
   ...BUTTON_SIZES.map((size): [string, string] => [
     `${BUTTON_BASE_CLASS}-${size}-icon-only`,
-    {
-      sm: 'p-1 focus-visible:outline-2',
-      md: 'p-2 focus-visible:outline-3'
-    }[size]
+    { sm: 'p-1.5', md: 'p-2.5', lg: 'p-3' }[size]
   ])
 ]
 

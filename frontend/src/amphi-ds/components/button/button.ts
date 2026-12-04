@@ -1,9 +1,9 @@
 import type { HTMLButtonAttributes } from 'svelte/elements'
-import type { IconClass } from '../icon/icon'
+import type { IconClass, IconSize } from '../icon/icon'
 
 export const BUTTON_BASE_CLASS = 'ads-btn'
 export const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary'] as const
-export const BUTTON_SIZES = ['sm', 'md'] as const
+export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]
 export type ButtonSize = (typeof BUTTON_SIZES)[number]
@@ -17,6 +17,9 @@ export function buttonClass(
     `${BUTTON_BASE_CLASS}-${variant}`,
     `${BUTTON_BASE_CLASS}-${size}${iconOnly ? '-icon-only' : ''}`
   ].join(' ')
+}
+export function iconSize(size: ButtonSize): IconSize {
+  return size === 'lg' ? 'md' : 'sm'
 }
 
 export type ButtonComponentProps = {

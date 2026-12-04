@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '../icon/Icon.svelte'
-  import { buttonClass, type ButtonProps } from './button'
+  import { buttonClass, iconSize, type ButtonProps } from './button'
 
   let {
     text,
@@ -14,6 +14,8 @@
     children,
     ...props
   }: ButtonProps = $props()
+
+  const iconSize_ = $derived(iconSize(size))
 </script>
 
 <button
@@ -22,9 +24,9 @@
   {type}
   class={[buttonClass({ variant, size, iconOnly }), props.class]}
 >
-  {#if icon && iconPos === 'start'}<Icon {icon} {size} />{/if}
+  {#if icon && iconPos === 'start'}<Icon {icon} size={iconSize_} />{/if}
   <span class={{ 'sr-only': iconOnly }}>
     {#if text}{text}{:else}{@render children?.()}{/if}
   </span>
-  {#if icon && iconPos === 'end'}<Icon {icon} {size} />{/if}
+  {#if icon && iconPos === 'end'}<Icon {icon} size={iconSize_} />{/if}
 </button>

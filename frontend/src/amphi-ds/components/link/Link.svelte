@@ -1,7 +1,7 @@
 <script lang="ts" generics="AsButton extends boolean = false">
   import type { ResolvedPathname } from '$app/types'
   import { m } from '../../utils/i18n'
-  import { buttonClass } from '../button/button'
+  import { buttonClass, iconSize } from '../button/button'
   import Icon from '../icon/Icon.svelte'
   import { type LinkProps } from './link'
 
@@ -10,7 +10,7 @@
     href,
     hideExternalIcon = false,
     button = false as AsButton,
-    size,
+    size = 'md',
     variant,
     icon,
     iconOnly,
@@ -30,6 +30,7 @@
         }
       : {}
   )
+  const iconSize_ = $derived(iconSize(size))
 </script>
 
 <a
@@ -43,11 +44,11 @@
     props.class
   ]}
 >
-  {#if icon && iconPos !== 'end'}<Icon {icon} {size} />{/if}
+  {#if icon && iconPos !== 'end'}<Icon {icon} size={iconSize_} />{/if}
   <span class={{ 'sr-only': iconOnly }}>
     {#if text}{text}{:else}{@render children?.()}{/if}
   </span>
-  {#if icon && iconPos === 'end'}<Icon {icon} {size} />{/if}
+  {#if icon && iconPos === 'end'}<Icon {icon} size={iconSize_} />{/if}
   {#if external && !hideExternalIcon}
     <span class="i-lu-external-link"></span>
   {/if}
