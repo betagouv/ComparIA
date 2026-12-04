@@ -1,4 +1,6 @@
 import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
+import presetWebFonts from '@unocss/preset-web-fonts'
+import { createLocalFontProcessor } from '@unocss/preset-web-fonts/local'
 import type { Theme } from '@unocss/preset-wind4'
 import {
   definePreset,
@@ -10,6 +12,8 @@ import {
 import { button } from '../components/styles'
 import { getThemeColors } from './colors'
 import { getThemeText } from './text'
+
+const appRoot = process.cwd()
 
 export default definePreset(() => {
   return {
@@ -34,6 +38,23 @@ export default definePreset(() => {
           //   return props
           // }
         }
+      }),
+      presetWebFonts({
+        // FIXME change provider? Do all by hand?
+        provider: 'google',
+        fonts: {
+          sans: 'Inter:100..900',
+          serif: 'Aleo:100..900'
+        },
+        // This will download the fonts and serve them locally
+        processors: createLocalFontProcessor({
+          // Directory to cache the fonts
+          cacheDir: appRoot + '/node_modules/.cache/unocss/fonts',
+          // Directory to save the fonts assets
+          fontAssetsDir: appRoot + '/static/assets/fonts',
+          // Base URL to serve the fonts from the client
+          fontServeBaseUrl: '/assets/fonts'
+        })
       })
     ],
     transformers: [transformerDirectives()],
