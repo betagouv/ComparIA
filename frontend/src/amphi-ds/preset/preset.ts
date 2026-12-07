@@ -10,7 +10,7 @@ import {
   transformerDirectives
 } from 'unocss'
 import { button } from '../components/styles'
-import { getThemeColors } from './colors'
+import { getThemeColors, getThemeColorsVariables } from './colors'
 import { getThemeText } from './text'
 
 const appRoot = process.cwd()
@@ -60,16 +60,26 @@ export default definePreset(() => {
     transformers: [transformerDirectives()],
     preflights: [
       {
-        getCSS: ({ theme }) => `
-          :root {
-            --color-primary: #4F4FFF;
+        getCSS: ({ theme }) => {
+          const { light, dark } = getThemeColorsVariables()
+
+          return `
+          :root, .light {
+            --base-color-primary: #4F4FFF;
+            ${light}
+          }
+          .dark { ${dark} }
+          @media (prefers-color-scheme:dark){
+            .system { ${dark} }
           }
 
-          body {
+          html {
             font-size: ${theme.text!.base?.fontSize};
             line-height: ${theme.text!.base?.lineHeight};
+            background-color: var(--color-white);
           }
       `
+        }
       }
     ],
     extendTheme: (theme: Theme) => {
