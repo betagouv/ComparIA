@@ -19,15 +19,15 @@ export const buttonShortcuts: Shortcut[] = [
     `${BUTTON_BASE_CLASS}-${variant}`,
     {
       primary: [
-        'bg-primary text-white',
-        'not-disabled:hover:(bg-primary-600)',
-        'not-disabled:active:(bg-primary-700!)',
+        'bg-primary text-[contrast-color(var(--color-primary))]',
+        'not-disabled:hover:(bg-primary-600 text-[contrast-color(var(--color-primary-600))]!)',
+        'not-disabled:active:(bg-primary-700! text-[contrast-color(var(--color-primary-700))]!)',
         BASE_DISABLED
       ],
       secondary: [
-        'bg-black text-white',
-        'not-disabled:hover:(bg-grey-700)',
-        'not-disabled:active:(bg-grey-800!)',
+        'bg-black text-[contrast-color(var(--color-black))]',
+        'not-disabled:hover:(bg-grey-700 text-[contrast-color(var(--color-grey-700))]!)',
+        'not-disabled:active:(bg-grey-800! text-[contrast-color(var(--color-grey-800))]!)',
         BASE_DISABLED
       ],
       tertiary: [
