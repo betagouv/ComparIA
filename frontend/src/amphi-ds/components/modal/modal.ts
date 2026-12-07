@@ -6,10 +6,12 @@ export type ModalSize = (typeof MODAL_SIZES)[number]
 
 export type ModalComponentProps = {
   open?: boolean
+  /** Bindable dialog.returnValue, do not set it */
   choice?: string
   size?: ModalSize
   onOpen?: () => void
   onClose?: (value?: string) => void
+  /** Return `true` in hook to prevent closing */
   onBeforeClose?: (value?: string) => boolean | void
   trigger?: Snippet<[btnProps: { 'aria-controls': string; onclick: () => void }]>
   body: Snippet<

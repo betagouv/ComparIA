@@ -1,0 +1,26 @@
+<script module lang="ts">
+  import Button from '../../button/Button.svelte'
+  import type { ModalProps } from '../modal'
+  import Modal from '../Modal.svelte'
+</script>
+
+<script lang="ts">
+  let {
+    id = 'modal',
+    okValue = 'accepted',
+    provide = false,
+    ...props
+  }: Omit<ModalProps, 'body'> & { provide?: boolean; okValue?: string } = $props()
+</script>
+
+<Modal {id} {...props}>
+  {#snippet trigger(triggerProps)}
+    <Button data-testid="{id}-btn-open" {...triggerProps} text="Open" />
+  {/snippet}
+  {#snippet body({ titleId }, btnProps, close)}
+    <h2 id={titleId}>Title</h2>
+    Content
+    <Button data-testid="{id}-btn-cancel" {...btnProps} text="Cancel" />
+    <Button data-testid="{id}-btn-ok" {...btnProps} onclick={() => close(okValue)} text="OK" />
+  {/snippet}
+</Modal>

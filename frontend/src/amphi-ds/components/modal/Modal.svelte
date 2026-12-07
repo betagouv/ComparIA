@@ -36,7 +36,7 @@
     dialog.close()
   }
 
-  function requestClose(value: string = 'canceled') {
+  function requestClose(value: string = '') {
     if (!dialog) return
     // returnValue is not set until close event but need it in onBeforeClose
     dialog.returnValue = value
@@ -72,9 +72,10 @@
 {/if}
 
 <dialog
+  data-testid={id}
   {id}
   bind:this={dialog}
-  class={['rounded-xl m-auto min-w-[300px]', props.class]}
+  class={['rounded-xl container m-auto', props.class]}
   aria-labelledby={titleId}
   onclose={handleClose}
   oncancel={handlerCancel}
@@ -83,6 +84,7 @@
   <div class="">
     <div class="flex">
       <Button
+        data-testid="{id}-btn-close"
         text={m['words.close']()}
         icon="i-lu-x"
         title={m['closeModal']()}
