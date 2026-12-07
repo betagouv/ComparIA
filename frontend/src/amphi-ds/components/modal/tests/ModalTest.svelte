@@ -11,9 +11,20 @@
     provide = false,
     ...props
   }: Omit<ModalProps, 'body'> & { provide?: boolean; okValue?: string } = $props()
+
+  let modal = $state<Modal>()
+  export function show(): ReturnType<Modal['show']> {
+    return modal!.show()
+  }
+  export function close(): ReturnType<Modal['close']> {
+    return modal!.close()
+  }
+  export function ask(): ReturnType<Modal['ask']> {
+    return modal!.ask()
+  }
 </script>
 
-<Modal {id} {...props}>
+<Modal bind:this={modal} {id} {...props}>
   {#snippet trigger(triggerProps)}
     <Button data-testid="{id}-btn-open" {...triggerProps} text="Open" />
   {/snippet}

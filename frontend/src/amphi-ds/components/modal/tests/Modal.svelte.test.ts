@@ -55,6 +55,17 @@ describe('Modal', () => {
     modalIsOpen(modal, false)
   })
 
+  it('opens and closes with exported functions', async () => {
+    const { getByTestId, component } = render(Modal)
+
+    const { modal } = getElements(getByTestId)
+    modalIsOpen(modal, false)
+    component.show()
+    modalIsOpen(modal)
+    component.close()
+    modalIsOpen(modal, false)
+  })
+
   it('closes on backdrop click', async () => {
     const { getByTestId } = render(Modal, { open: true })
 
@@ -93,6 +104,22 @@ describe('Modal', () => {
 
     await fireEvent.click(okBtn)
     expect(onClose).toHaveBeenCalledWith('accepted')
+    modalIsOpen(modal, false)
+  })
+
+  it('can be awaited for a response', async () => {
+    const { getByTestId, component } = render(Modal)
+
+    const { modal, okBtn } = getElements(getByTestId)
+    modalIsOpen(modal, false)
+
+    const ask = vi.fn()
+    component.ask().then(ask)
+    modalIsOpen(modal)
+    expect(ask).not.toHaveBeenCalled()
+
+    await fireEvent.click(okBtn)
+    expect(ask).toHaveBeenCalledWith('accepted')
     modalIsOpen(modal, false)
   })
 })

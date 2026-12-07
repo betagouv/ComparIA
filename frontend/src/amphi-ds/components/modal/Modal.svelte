@@ -22,7 +22,29 @@
 
   let dialog: HTMLDialogElement | undefined = $state()
 
-  function show() {
+  /** 
+    Open the modal and resolve a choice after user interaction.
+    When used with onBeforeClose, make sure the resolved value is not undefined as a 
+    keyboard event Escape may not be cancelable.
+  */
+  export async function ask(): Promise<string | undefined> {
+    return new Promise((resolve, reject) => {
+      const onClose = () => {
+        handleClose()
+        resolve(choice)
+      }
+
+      try {
+        dialog!.addEventListener('close', onClose, { once: true })
+        show()
+      } catch (error) {
+        dialog?.removeEventListener('close', onClose)
+        reject(error)
+      }
+    })
+  }
+
+  export function show() {
     if (!dialog || dialog.open) return
     dialog.showModal()
     choice = undefined
@@ -31,7 +53,7 @@
     onOpen?.()
   }
 
-  function close() {
+  export function close() {
     if (!dialog?.open) return
     dialog.close()
   }
