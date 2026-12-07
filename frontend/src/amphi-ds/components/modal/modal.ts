@@ -9,6 +9,8 @@ export type ModalComponentProps = {
   /** Bindable dialog.returnValue, do not set it */
   choice?: string
   size?: ModalSize
+  /** Ask to register the modal to be available with `useModal(modalId)` */
+  register?: boolean
   onOpen?: () => void
   onClose?: (value?: string) => void
   /** Return `true` in hook to prevent closing */

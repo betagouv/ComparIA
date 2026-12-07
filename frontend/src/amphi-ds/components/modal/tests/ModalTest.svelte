@@ -2,6 +2,7 @@
   import Button from '../../button/Button.svelte'
   import type { ModalProps } from '../modal'
   import Modal from '../Modal.svelte'
+  import { provideModalsContext, useModal } from '../useModal.svelte'
 </script>
 
 <script lang="ts">
@@ -13,6 +14,13 @@
   }: Omit<ModalProps, 'body'> & { provide?: boolean; okValue?: string } = $props()
 
   let modal = $state<Modal>()
+
+  if (provide) {
+    provideModalsContext()
+  }
+
+  export const use = provide ? useModal(() => id!) : null
+
   export function show(): ReturnType<Modal['show']> {
     return modal!.show()
   }

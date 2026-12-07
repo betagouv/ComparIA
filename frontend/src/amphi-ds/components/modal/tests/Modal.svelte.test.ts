@@ -122,4 +122,38 @@ describe('Modal', () => {
     expect(ask).toHaveBeenCalledWith('accepted')
     modalIsOpen(modal, false)
   })
+
+  it('throws when used with "register" and context is not available', async () => {
+    expect(() => render(Modal, { register: true })).toThrow('missing_context')
+  })
+
+  it('throws with useModal and modal is not registered', async () => {
+    const { getByTestId, component } = render(Modal, { provide: true, register: false })
+
+    const modal = getByTestId('modal') as HTMLDialogElement
+    modalIsOpen(modal, false)
+    expect(component.use!.show).toThrow('modal_not_registered')
+  })
+
+  it('can be controlled with useModal', async () => {
+    const { getByTestId, component } = render(Modal, { provide: true, register: true })
+
+    const { modal, okBtn } = getElements(getByTestId)
+    const use = component.use!
+    modalIsOpen(modal, false)
+
+    use.show()
+    modalIsOpen(modal)
+    use.close()
+    modalIsOpen(modal, false)
+
+    const ask = vi.fn()
+    use.ask().then(ask)
+    modalIsOpen(modal)
+    expect(ask).not.toHaveBeenCalled()
+
+    await fireEvent.click(okBtn)
+    expect(ask).toHaveBeenCalledWith('accepted')
+    modalIsOpen(modal, false)
+  })
 })

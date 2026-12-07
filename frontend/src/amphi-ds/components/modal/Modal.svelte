@@ -1,12 +1,15 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import { m } from '../../utils/i18n'
   import Button from '../button/Button.svelte'
   import type { ModalProps } from './modal'
+  import { getModalsContext } from './useModal.svelte'
 
   let {
     open = $bindable(false),
     choice = $bindable(undefined),
     // size = 'md', // FIXME ads handle sizes and styles
+    register,
     onOpen,
     onClose,
     onBeforeClose,
@@ -21,6 +24,27 @@
   const titleId = $derived(`${id}-title`)
 
   let dialog: HTMLDialogElement | undefined = $state()
+
+  let previousId: string | undefined = undefined
+  // Need to keep the context available even if no longer to register
+  // svelte-ignore state_referenced_locally
+  const modals = $state(register ? getModalsContext() : null)
+  $effect(() => {
+    if (!modals) return
+    // In case id changes or no longer registered, clean the context
+    if (previousId) delete modals[previousId]
+    if (register) {
+      modals[id] = { show, close, ask }
+      previousId = id
+    }
+  })
+
+  onDestroy(() => {
+    if (modals && previousId) {
+      // Clean context
+      delete modals[previousId]
+    }
+  })
 
   /** 
     Open the modal and resolve a choice after user interaction.
