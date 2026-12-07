@@ -69,7 +69,7 @@ export default definePreset(() => {
             ${light}
           }
           .dark { ${dark} }
-          @media (prefers-color-scheme:dark){
+          @media (prefers-color-scheme:dark) {
             .system { ${dark} }
           }
 
@@ -77,6 +77,7 @@ export default definePreset(() => {
             font-size: ${theme.text!.base?.fontSize};
             line-height: ${theme.text!.base?.lineHeight};
             background-color: var(--color-white);
+            color: var(--color-black);
           }
       `
         }
@@ -100,13 +101,14 @@ export default definePreset(() => {
           '4xl': '1.5rem'
         },
         shadow: {
+          // FIXME define opacity with var for light/dark
           none: '0 0 rgb(0 0 0 / 0)',
-          DEFAULT: '0 4px 10px 0 rgba(51, 51, 51, 0.20)', // md
-          xs: '0 1px 3px 0 rgba(51, 51, 51, 0.10)',
-          md: '0 4px 10px 0 rgba(51, 51, 51, 0.20)',
-          lg: '0 4px 25px 0 rgba(51, 51, 51, 0.10)',
-          'primary-xs': '0 2px 1px 0 rgba(122, 140, 255, 0.12)',
-          'primary-md': '0 4px 10px 0 rgba(122, 140, 255, 0.30)'
+          DEFAULT: '0 4px 10px 0 rgb(from var(--color-black) r g b / 0.20)', // md
+          xs: '0 1px 3px 0 rgb(from var(--color-black) r g b / 0.10)',
+          md: '0 4px 10px 0 rgb(from var(--color-black) r g b / 0.20)',
+          lg: '0 4px 25px 0 rgb(from var(--color-black) r g b / 0.10)',
+          'primary-xs': '0 2px 1px 0 rgb(from var(--color-primary-400) r g b / 0.12)',
+          'primary-md': '0 4px 10px 0 rgb(from var(--color-primary-400) r g b / 0.30)'
         }
       }
     },
