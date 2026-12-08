@@ -669,6 +669,8 @@ async def has_current_terms_acceptance(
 
 
 ERASED_IP = "erased"
+# A reserved domain: only an erased account carries it.
+ERASED_EMAIL_DOMAIN = "@deleted.invalid"
 
 
 async def erase_user_account(user_id: uuid.UUID) -> None:
@@ -684,7 +686,9 @@ async def erase_user_account(user_id: uuid.UUID) -> None:
     now = datetime.now()
     async with get_session() as session:
         user = await session.get(User, user_id)
-        if not user or user.deleted_at is not None:
+        # An account an admin removed is only marked deleted: it still holds
+        # its address and everything below.
+        if not user or user.email.endswith(ERASED_EMAIL_DOMAIN):
             return
 
         await session.execute(
@@ -720,7 +724,7 @@ async def erase_user_account(user_id: uuid.UUID) -> None:
 
         # The row itself stays: the consent logs point at it, and it is what
         # stops a new sign-in from reviving the erased account.
-        user.email = f"deleted-{user.id}@deleted.invalid"
-        user.deleted_at = now
+        user.email = f"deleted-{user.id}{ERASED_EMAIL_DOMAIN}"
+        user.deleted_at = user.deleted_at or now
         session.add(user)
         await session.commit()

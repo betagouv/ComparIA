@@ -28,7 +28,8 @@ _ERROR_MAX = 2_000
 # of compute.py's own filter.
 SHAREABLE = and_(
     col(Comparison.llm_analyzed) == True,  # noqa: E712
-    col(Comparison.contains_pii) != True,  # noqa: E712
+    # Not '!= True', which drops a flag left NULL: the exporter keeps it.
+    col(Comparison.contains_pii).is_not(True),
     # A NULL is what an ordinary visitor's comparison holds, and
     # 'cohorts IN (NULL, '')' is never true of it.
     or_(col(Comparison.cohorts).is_(None), col(Comparison.cohorts) == ""),
@@ -41,7 +42,7 @@ PUBLISHABLE = and_(
     SHAREABLE,
     col(Comparison.reserved_at).is_(None),
     col(Comparison.archived) == False,  # noqa: E712
-    col(Comparison.contains_spam) != True,  # noqa: E712
+    col(Comparison.contains_spam).is_not(True),
     # A comparison that went well stores the JSON value null, not SQL NULL,
     # and both mean the same thing to the exporter. Comparing the column to
     # JSONB.NULL asks SQL 'error IS NULL', which no untouched row satisfies:
