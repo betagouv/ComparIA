@@ -18,9 +18,19 @@ from sqlmodel import col, select
 
 from tests.admin.test_activity import add_comparison, add_llms
 from utils.database.models import Comparison, LLMMessage, Turn, UserMessage
-from utils.database.models.auth import User, UserTotp
+from utils.database.models.auth import (
+    InviteToken,
+    LoginCode,
+    TotpChallenge,
+    User,
+    UserTotp,
+)
 from utils.database.models.prompt_check import PromptCheckResult
-from utils.database.models.survey import SurveyAnswer, SurveyQuestion
+from utils.database.models.survey import (
+    SurveyAnswer,
+    SurveyPromptLog,
+    SurveyQuestion,
+)
 from utils.database.session import get_session
 from utils.dataset import compute
 from utils.dataset.runs import dataset_counts
@@ -301,11 +311,98 @@ def test_the_dry_run_counts_and_changes_nothing(database, caplog):
             "  not analysed: 2",
             "  not linted: 1",
             "unsent prompts: would delete 1",
+            "rows would delete per table:",
+            "  comparison: 9",
+            "  turn: 9",
+            "  user_message: 9",
+            "  llm_message: 18",
+            "  prompt_check_result: 1",
+            "  survey_answer: 0",
+            "  survey_prompt_log: 0",
+            "  auth_login_code: 0",
+            "  auth_invite_token: 0",
+            "  auth_totp: 0",
+            "  auth_totp_challenge: 0",
             "dry run, nothing changed",
         ]
         assert await everything() == before
 
     database(scenario)
+
+
+def test_the_dry_run_announces_the_rows_each_table_loses(database, caplog):
+    async def scenario():
+        await seed_one_of_each()
+        member = {u.email: u.id for u in await stored(User)}["member@example.test"]
+        question_id = uuid.uuid4()
+        await add_rows(
+            SurveyQuestion(
+                id=question_id,
+                key="age",
+                input_type="single",
+                labels={"fr": "Âge"},
+                options=[],
+            )
+        )
+        await add_rows(
+            SurveyAnswer(question_id=question_id, user_id=member, value="a"),
+            LoginCode(user_id=member, code_hash="x", expires_at=datetime.now()),
+        )
+        # Check results go three ways: with a turn, with a conversation, alone.
+        deleted = next(
+            c.id for c in await stored(Comparison) if c.llm_analyzed is False
+        )
+        await add_check(turn_id=await turn_of(deleted), decision="pass")
+        await add_check(comparison_id=deleted)
+        # An answer no turn points at belongs to no conversation of a dataset.
+        await add_rows(
+            LLMMessage(
+                created_at=datetime.now(),
+                responded_at=datetime.now(),
+                updated_at=datetime.now(),
+                content="Orpheline",
+                generation_id="test",
+                tokens=1,
+                is_cached=False,
+            )
+        )
+        before = await row_counts()
+
+        lines = await report(caplog)
+        await action.filter_migration(apply=True)
+
+        after = await row_counts()
+        lost = {table: before[table] - after[table] for table in before}
+        start = lines.index("rows would delete per table:") + 1
+        announced = dict(
+            line.strip().split(": ")
+            for line in lines[start : lines.index("dry run, nothing changed")]
+        )
+        assert {table: int(count) for table, count in announced.items()} == lost
+        assert lost["prompt_check_result"] == 3
+        assert "Orpheline" not in [m.content for m in await stored(LLMMessage)]
+        assert lost["survey_answer"] == lost["auth_login_code"] == 1
+
+    database(scenario)
+
+
+async def row_counts():
+    return {
+        table.__tablename__: len(await stored(table))
+        for table in (
+            Comparison,
+            Turn,
+            UserMessage,
+            LLMMessage,
+            PromptCheckResult,
+            SurveyAnswer,
+            SurveyPromptLog,
+            LoginCode,
+            InviteToken,
+            UserTotp,
+            TotpChallenge,
+        )
+    }
 
 
 def test_a_second_run_changes_nothing(database, caplog):

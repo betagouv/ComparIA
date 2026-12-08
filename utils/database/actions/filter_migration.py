@@ -15,8 +15,9 @@ def _log(message: str) -> None:
 async def filter_migration(apply: bool = False) -> None:
     """Remove from a copy of the database what must not move to a new platform.
 
-    Dry run by default: prints what each rule matches. With --apply, deletes
-    the text of the messages the prompt check stopped, deletes every comparison
+    Dry run by default: prints what each rule matches and the rows each table
+    loses. With --apply, deletes the text of the messages the prompt check
+    stopped and the model answers no turn points at, deletes every comparison
     that is in neither the open nor the reserved dataset, with its turns,
     messages and check results, and erases every account but the admins'.
 
@@ -52,4 +53,7 @@ async def filter_migration(apply: bool = False) -> None:
     for reason, count in report.excluded.items():
         _log(f"  {reason}: {count}")
     _log(f"unsent prompts: {delete} {report.unsent_prompts}")
+    _log(f"rows {delete} per table:")
+    for table, count in report.deleted_rows.items():
+        _log(f"  {table}: {count}")
     _log("applied" if apply else "dry run, nothing changed")
