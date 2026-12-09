@@ -7,9 +7,10 @@ import {
   presetIcons,
   presetTypography,
   presetWind4,
-  transformerDirectives
+  transformerDirectives,
+  transformerVariantGroup
 } from 'unocss'
-import { button } from '../components/styles'
+import { button, checkbox } from '../components/styles'
 import { getThemeColors, getThemeColorsVariables } from './colors'
 import { getThemeText } from './text'
 
@@ -57,7 +58,7 @@ export default definePreset(() => {
         })
       })
     ],
-    transformers: [transformerDirectives()],
+    transformers: [transformerDirectives(), transformerVariantGroup()],
     preflights: [
       {
         getCSS: ({ theme }) => {
@@ -112,7 +113,7 @@ export default definePreset(() => {
         }
       }
     },
-    shortcuts: [...button.shortcuts],
+    shortcuts: [...button.shortcuts, ...checkbox.shortcuts],
     safelist: [...button.safelist]
   }
 })

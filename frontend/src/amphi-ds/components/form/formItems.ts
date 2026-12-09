@@ -1,6 +1,14 @@
 import type { Snippet } from 'svelte'
 import type { IconClass } from '../icon/icon'
 
+export type Option = {
+  label: string
+  choice: string
+  icon?: IconClass
+  src?: string
+  help?: string
+}
+
 export type FormItemSnippetProps = {
   id: string
   required?: boolean
