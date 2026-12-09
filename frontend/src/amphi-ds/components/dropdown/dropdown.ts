@@ -1,12 +1,14 @@
 import type { Placement } from '@floating-ui/dom'
 import type { Snippet } from 'svelte'
 import type { ClassValue, HTMLAnchorAttributes, SvelteHTMLElements } from 'svelte/elements'
+import type { IconClass } from '../icon/icon'
 
 export type DropdownComponentProps = {
   label: string | Snippet
   content?: string | Snippet<[close: (focusButton?: boolean) => void]>
+  icon?: IconClass
   closeOnSelect?: boolean
-  role?: 'menu' | null
+  disabledNavigation?: boolean
   disabled?: boolean
   placement?: Placement
   maxHeight?: string

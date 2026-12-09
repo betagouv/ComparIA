@@ -7,9 +7,10 @@
   let {
     label,
     content,
-    role = null,
+    icon,
     disabled = false,
     closeOnSelect = false,
+    disabledNavigation = false,
     placement = 'bottom-start',
     maxHeight = '100%',
     maxWidth = '100%',
@@ -59,20 +60,24 @@
 
     switch (e.key) {
       case 'ArrowDown': {
+        if (disabledNavigation) break
         e.preventDefault()
         items[(currentIndex + 1) % items.length].focus()
         break
       }
       case 'ArrowUp': {
+        if (disabledNavigation) break
         e.preventDefault()
         items[(currentIndex - 1 + items.length) % items.length].focus()
         break
       }
       case 'Home':
+        if (disabledNavigation) break
         e.preventDefault()
         items[0].focus()
         break
       case 'End':
+        if (disabledNavigation) break
         e.preventDefault()
         items[items.length - 1].focus()
         break
@@ -81,7 +86,17 @@
         close()
         break
       case 'Tab':
-        close(false)
+        if (
+          !disabledNavigation &&
+          // Close only when next focused item is out of content
+          !(
+            (e.shiftKey && document.activeElement === items[0]) ||
+            (!e.shiftKey && document.activeElement === items[items.length - 1])
+          )
+        )
+          break
+        // Let time for focus not to be loosen
+        setTimeout(() => close(false), 100)
         break
     }
   }
@@ -96,7 +111,7 @@
 
   function handleContentClick(e: MouseEvent): void {
     const target = e.target as HTMLElement
-    if (closeOnSelect && target.closest('[role="menuitem"], button, a')) {
+    if (closeOnSelect && target.closest('button, a, [type="radio"]')) {
       close()
     }
   }
@@ -106,11 +121,9 @@
 
 <Button
   bind:elem={buttonEl}
-  variant="tertiary"
-  icon="i-lu-chevron-down"
-  iconPos="end"
+  variant="expandable"
+  {icon}
   id={btnId}
-  aria-haspopup={role ?? true}
   aria-expanded={open}
   aria-controls={id}
   {disabled}
@@ -120,26 +133,23 @@
   {#if typeof label === 'string'}{label}{:else}{@render label()}{/if}
 </Button>
 
-<!-- FIXME menu aria-activedescendant="dropdown-item-{id}"? -->
-{#if open}
-  <div
-    {...props}
-    bind:this={contentEl}
-    {@attach floating({ placement })}
-    {id}
-    {role}
-    aria-labelledby={btnId}
-    onkeydown={handleContentKeydown}
-    onclick={handleContentClick}
-    class={[
-      'absolute z-100 h-max w-max overflow-auto',
-      'max-h-[min(calc(100%)_-_var(--padding),var(--max-h))] max-w-[min(calc(100%)_-_var(--padding),var(--max-w))]',
-      props.class,
-      'border-black bg-white border' // FIXME rm
-    ]}
-    style={`--max-w: ${maxWidth}; --max-h: ${maxHeight}`}
-  >
-    {#if typeof content === 'string'}{content}{:else}{@render content?.(close)}{/if}
-    {@render children?.()}
-  </div>
-{/if}
+<div
+  {...props}
+  bind:this={contentEl}
+  {@attach floating({ placement })}
+  {id}
+  aria-labelledby={btnId}
+  hidden={!open}
+  onkeydown={handleContentKeydown}
+  onclick={handleContentClick}
+  class={[
+    'absolute z-100 h-max w-max overflow-auto',
+    'max-h-[min(calc(100%)_-_var(--padding),var(--max-h))] max-w-[min(calc(100%)_-_var(--padding),var(--max-w))]',
+    props.class,
+    'border-grey-400 bg-white rounded-2xl -m-[1px] border'
+  ]}
+  style={`--max-w: ${maxWidth}; --max-h: ${maxHeight}`}
+>
+  {#if typeof content === 'string'}{content}{:else}{@render content?.(close)}{/if}
+  {@render children?.()}
+</div>
