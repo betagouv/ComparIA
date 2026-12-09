@@ -25,8 +25,9 @@
   class={[buttonClass({ variant, size, iconOnly }), props.class]}
 >
   {#if icon && iconPos === 'start'}<Icon {icon} size={iconSize_} />{/if}
-  <span class={{ 'sr-only': iconOnly }}>
-    {#if text}{text}{:else}{@render children?.()}{/if}
+  <span class={['gap-1 inline-flex items-center justify-center', { 'sr-only': iconOnly }]}>
+    {#if text}{text}{/if}
+    {@render children?.()}
   </span>
   {#if icon && iconPos === 'end'}<Icon {icon} size={iconSize_} />{/if}
 </button>

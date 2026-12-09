@@ -2,7 +2,7 @@ import type { HTMLButtonAttributes } from 'svelte/elements'
 import type { IconClass, IconSize } from '../icon/icon'
 
 export const BUTTON_BASE_CLASS = 'ads-btn'
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary'] as const
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary', 'expandable'] as const
 export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]

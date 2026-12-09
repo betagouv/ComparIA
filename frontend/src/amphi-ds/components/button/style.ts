@@ -2,6 +2,7 @@ import type { Shortcut } from 'unocss'
 import { BUTTON_BASE_CLASS, BUTTON_SIZES, BUTTON_VARIANTS } from './button'
 
 const BASE_DISABLED = 'disabled:(bg-grey-400 border-grey-400 text-grey)'
+const OUTLINE_DISABLED = 'disabled:(bg-grey-100 border-grey-400 text-grey)'
 
 export const buttonShortcuts: Shortcut[] = [
   [
@@ -34,7 +35,15 @@ export const buttonShortcuts: Shortcut[] = [
         'bg-white text-primary border-1 border-primary',
         'not-disabled:hover:(bg-primary-50)',
         'not-disabled:active:(bg-primary-100! border-primary-700! text-primary-700)',
-        'disabled:(bg-grey-100 border-grey-400 text-grey)'
+        OUTLINE_DISABLED
+      ],
+      expandable: [
+        'bg-white border-1 border-grey-400',
+        'not-disabled:hover:(bg-grey-100)',
+        'not-disabled:aria-expanded:(bg-primary-100 text-primary)',
+        'after:(content-[""] size-4 inline-block i-lu-chevron-down)',
+        'aria-expanded:after:(i-lu-chevron-up size-4)',
+        OUTLINE_DISABLED
       ]
     }[variant].join(' ')
   ]),
