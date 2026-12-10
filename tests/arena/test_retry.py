@@ -56,6 +56,7 @@ def comparison(answered: bool, error=None):
         turns=[turn],
         error=error,
         mode="random",
+        custom_models_selection=None,
         llm_id_a="a",
         llm_id_b="b",
         cohorts=None,

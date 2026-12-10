@@ -10,15 +10,26 @@
 
   export type ToolPickerProps = {
     selected: string[]
+    /** Only these tools, when the mode allows some of them. All of them otherwise. */
+    keys?: string[]
+    /** The mode turns these tools on itself: shown, not offered. */
+    locked?: boolean
     disabled?: boolean
   }
 
-  let { selected = $bindable(), disabled = false }: ToolPickerProps = $props()
+  let { selected = $bindable(), keys, locked = false, disabled = false }: ToolPickerProps = $props()
 
-  const tools = $derived(getToolsContext().enabled)
+  const toolsContext = getToolsContext()
+  const tools = $derived(toolsContext.enabled.filter((tool) => !keys || keys.includes(tool.key)))
   const modalId = 'fr-modal-tools'
 
-  let form = $state(fromEntries(tools.map((tool) => [tool.key, selected.includes(tool.key)])))
+  // Starts over when another mode offers other tools, or picked them already.
+  let form = $derived.by(() => {
+    const toggles = $state(
+      fromEntries(tools.map((tool) => [tool.key, selected.includes(tool.key)]))
+    )
+    return toggles
+  })
   // Counted against the tools on offer: the prompt preselects web search,
   // which an instance may not offer, and the server drops such keys anyway.
   const selectedCount = $derived(tools.filter((tool) => selected.includes(tool.key)).length)
@@ -60,7 +71,17 @@
   </FormToggle>
 {/snippet}
 
-{#if tools.length > 0}
+{#if locked && tools.length > 0}
+  <div
+    class="cg-border rounded-lg px-3 py-2 text-sm gap-2 md:w-auto bg-white flex w-full items-center border-dashed!"
+  >
+    <Icon icon="i-ri-lock-line" size="sm" class="text-primary" />
+    <span>
+      <strong>{tools.map((tool) => tool.label).join(', ')}</strong>
+      <span class="text-[--text-mention-grey]">· {m['arenaHome.tools.forced']()}</span>
+    </span>
+  </div>
+{:else if tools.length > 0}
   <Dropdown
     id="dropdown-tools"
     label={m['arenaHome.tools.label']()}

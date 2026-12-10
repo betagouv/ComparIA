@@ -1,6 +1,7 @@
+import { m } from '$lib/i18n/messages'
 import { globalContext } from '$lib/testing/mockContexts'
 import { fireEvent, render, screen, within } from '@testing-library/svelte'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ToolPicker from './ToolPicker.svelte'
 
 const mocks = vi.hoisted(() => ({
@@ -23,7 +24,18 @@ const mocks = vi.hoisted(() => ({
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
 vi.mock('$lib/global.svelte', async (importOriginal) => globalContext(importOriginal, mocks))
 
+// jsdom has no Web Animations API, which the dropdown's fade-in needs.
+Element.prototype.animate ??= vi.fn(() => ({
+  cancel: vi.fn(),
+  finished: Promise.resolve()
+})) as unknown as Element['animate']
+
 describe('ToolPicker', () => {
+  const offered = mocks.tools
+  beforeEach(() => {
+    mocks.tools = offered
+  })
+
   it('starts with nothing selected', () => {
     const { container } = render(ToolPicker, { props: { selected: [] } })
 
@@ -118,6 +130,43 @@ describe('ToolPicker', () => {
   it('renders nothing when the instance has no tool configured', () => {
     mocks.tools = []
     const { container } = render(ToolPicker, { props: { selected: [] } })
+
+    expect(container.textContent?.trim()).toBe('')
+  })
+
+  it('applies the toggled tools when the visitor adds them', async () => {
+    const { container } = render(ToolPicker, { props: { selected: [] } })
+
+    await fireEvent.click(container.querySelector('#tool-web_search-dropdown')!)
+    await fireEvent.click(
+      screen.getAllByRole('button', { name: m['arenaHome.tools.add'](), hidden: true })[0]
+    )
+
+    expect(container.querySelector('button')?.textContent).toContain('Outils 1')
+  })
+
+  it('shows the tools a mode forces as always on, with nothing to change', () => {
+    const { container } = render(ToolPicker, {
+      props: { keys: ['web_search'], selected: ['web_search'], locked: true }
+    })
+
+    expect(screen.getByText('Recherche web')).toBeInTheDocument()
+    expect(screen.getByText(/Toujours actif dans ce mode/)).toBeInTheDocument()
+    expect(container.querySelector('button')).toBeNull()
+    expect(container.querySelector('input')).toBeNull()
+  })
+
+  it('offers only the tools the mode allows', () => {
+    const { container } = render(ToolPicker, { props: { keys: ['datagouv'], selected: [] } })
+
+    expect(container.querySelector('#tool-web_search-dropdown')).toBeNull()
+    expect(container.querySelector('#tool-datagouv-dropdown')).not.toBeNull()
+  })
+
+  it('renders nothing when the mode allows no tool', () => {
+    const { container } = render(ToolPicker, { props: { keys: [], selected: [] } })
+
+    expect(container.textContent?.trim()).toBe('')
 
     expect(container.textContent?.trim()).toBe('')
   })
