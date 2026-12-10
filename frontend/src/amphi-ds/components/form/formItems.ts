@@ -28,3 +28,17 @@ export type BaseFormFieldProps = {
   size?: 'sm' | 'md'
   errors?: Record<string, string>
 }
+
+export const baseFormFieldProps = [
+  'id',
+  'label',
+  'required',
+  'disabled',
+  'hidden',
+  'help',
+  'icon',
+  'size',
+  'errors'
+] as const satisfies (keyof BaseFormFieldProps)[]
+type MissingKeys = Exclude<keyof BaseFormFieldProps, (typeof baseFormFieldProps)[number]>
+const _missingKeys: MissingKeys extends never ? false : MissingKeys = false
