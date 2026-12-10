@@ -1,5 +1,7 @@
 // FIXME ads: update paths
 
+export type Prettify<T> = { [K in keyof T]: T[K] } & {}
+
 type Key = PropertyKey
 type Entry = readonly [Key, unknown]
 type FromEntries<E extends readonly Entry[]> = {
@@ -35,4 +37,25 @@ export function omit<T extends object, K extends keyof T>(obj: T, keys: readonly
   }
 
   return out as Omit<T, K>
+}
+
+type PickKnown<T, K extends keyof T> = Pick<
+  T,
+  {
+    [P in K]: unknown extends T[P] ? never : P
+  }[K]
+>
+
+export function split<T extends object, K extends keyof T>(
+  obj: T,
+  keys: readonly K[]
+): [Prettify<PickKnown<T, K>>, Prettify<Omit<T, K>>] {
+  const keySet = new Set<Key>(keys as readonly Key[])
+  const picked: Partial<T> = {}
+  const omitted: Partial<T> = {}
+  for (const [k, v] of Object.entries(obj) as Array<[keyof T, T[keyof T]]>) {
+    if (keySet.has(k as Key)) picked[k] = v
+    else omitted[k] = v
+  }
+  return [picked, omitted] as [Pick<T, K>, Omit<T, K>]
 }
