@@ -12,6 +12,7 @@
     errors,
     icon,
     size = 'md',
+    tiled = false,
     formItem,
     ...props
   }: FormFieldsetProps = $props()
@@ -38,7 +39,11 @@
   {hidden}
 >
   <legend
-    class={['text-grey-950 inline-flex flex-col', { sm: 'text-sm', md: 'text-base' }[size]]}
+    class={[
+      'text-grey-950 inline-flex flex-col',
+      { sm: 'text-sm', md: 'text-base' }[size],
+      { 'sr-only': tiled }
+    ]}
     id={ids.legend}
   >
     <span>
@@ -53,7 +58,12 @@
 
   {@render formItem?.(formItemProps)}
 
-  <div hidden={!error} id={ids.messages} aria-live="polite" class="ads-form-errors">
+  <div
+    hidden={!error}
+    id={ids.messages}
+    aria-live="polite"
+    class={['ads-form-errors', { 'sr-only': tiled }]}
+  >
     {#if error}
       <p class="ads-form-errors">{error}</p>
     {/if}

@@ -16,6 +16,16 @@ export const checkboxShortcuts: Shortcut[] = [
       'peer-disabled:(bg-grey-100 border-grey-300)'
     ].join(' ')
   ],
+  [
+    `${CHECKBOX_BASE_CLASS}-tiled`,
+    [
+      'flex items-center gap-2',
+      'p-2 bg-white hover:(bg-grey-100)',
+      'has-[.text-grey-700]:(border-b border-b-grey-200)',
+      'has-focus:(outline-2 -outline-offset-2 outline-primary)',
+      'first:rounded-t-xl last:(rounded-b-xl border-0)'
+    ].join(' ')
+  ],
   ...CHECKBOX_SIZES.map((size): [string, string] => [
     `${CHECKBOX_BASE_CLASS}-${size}`,
     { sm: 'size-4 before:size-3!', md: 'size-5 before:size-4!' }[size]
@@ -23,5 +33,5 @@ export const checkboxShortcuts: Shortcut[] = [
 ]
 
 export default {
-  shortcuts: checkboxShortcuts,
+  shortcuts: checkboxShortcuts
 }

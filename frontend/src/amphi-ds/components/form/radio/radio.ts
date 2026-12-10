@@ -8,14 +8,16 @@ type RadioGroupComponentProps = {
   value?: string
   options?: Option[] | Readonly<Option[]>
   size?: RadioSize
+  tiled?: boolean
 } & BaseFormFieldProps
 
 export type RadioGroupProps = RadioGroupComponentProps
 
-export function radioClass(options: Pick<RadioGroupComponentProps, 'size'> = {}) {
-  const { size = 'md' } = options
+export function radioClass(options: Pick<RadioGroupComponentProps, 'size' | 'tiled'> = {}) {
+  const { size = 'md', tiled = false } = options
   return {
     label: [],
+    container: tiled ? 'ads-radio-tiled' : null,
     icon: ['ads-radio', { sm: 'ads-radio-sm', md: 'ads-radio-md' }[size]]
   }
 }

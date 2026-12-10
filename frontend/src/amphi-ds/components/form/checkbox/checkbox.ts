@@ -17,6 +17,7 @@ type CheckboxGroupComponentProps = BaseFormFieldProps & {
   value?: string[]
   options: Option[] | Readonly<Option[]>
   size?: CheckboxSize
+  tiled?: boolean
 }
 
 export type CheckboxGroupProps = CheckboxGroupComponentProps
