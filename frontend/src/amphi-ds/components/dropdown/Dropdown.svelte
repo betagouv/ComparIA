@@ -146,7 +146,7 @@
     'absolute z-100 h-max w-max overflow-auto',
     'max-h-[min(calc(100%)_-_var(--padding),var(--max-h))] max-w-[min(calc(100%)_-_var(--padding),var(--max-w))]',
     props.class,
-    'border-grey-400 bg-white rounded-2xl -m-[1px] border'
+    'border-grey-400 bg-white rounded-xl border'
   ]}
   style={`--max-w: ${maxWidth}; --max-h: ${maxHeight}`}
 >

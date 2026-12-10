@@ -1,6 +1,7 @@
 import type { Placement } from '@floating-ui/dom'
 import type { Snippet } from 'svelte'
 import type { ClassValue, HTMLAnchorAttributes, SvelteHTMLElements } from 'svelte/elements'
+import type { Option } from '../form/formItems'
 import type { IconClass } from '../icon/icon'
 
 export type DropdownComponentProps = {
@@ -18,3 +19,18 @@ export type DropdownComponentProps = {
 } & SvelteHTMLElements['div']
 
 export type DropdownProps = HTMLAnchorAttributes & DropdownComponentProps
+
+type BaseDropdownSelect = DropdownComponentProps & {
+  id: string
+  options: Option[] | Readonly<Option[]>
+  selectorLabel: string
+}
+// DropdownSelect (radio group)
+export type DropdownSelectProps = BaseDropdownSelect & {
+  value?: string
+}
+
+// DropdownSelection (checkbox group)
+export type DropdownSelectionProps = BaseDropdownSelect & {
+  value?: string[]
+}
