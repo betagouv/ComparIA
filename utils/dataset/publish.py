@@ -52,6 +52,10 @@ _EXTRA_FILES = ("vote_tags.json", "models.json")
 # .gitattributes. A run publishes data, it does not tidy other people's files.
 _DATA_SUFFIXES = (".parquet", ".jsonl", ".tsv")
 
+# Left to itself, minio cuts a file for the 10000 parts of AWS. Some S3 storages
+# take 1000, Scaleway among them: 64 MiB carries 62 GiB in 1000 parts.
+_S3_PART_SIZE = 64 * 1024 * 1024
+
 
 class ExportError(Exception):
     """A run that cannot go ahead, or did not finish."""
@@ -156,7 +160,7 @@ def _push_to_s3(config: S3Config, dataset: Datasets, build_dir: Path) -> None:
     written = set()
     for path, name in _built_files(build_dir, dataset, LOCAL_NAMES[dataset]):
         key = f"{folder}/{name}"
-        client.fput_object(config.bucket, key, str(path))
+        client.fput_object(config.bucket, key, str(path), part_size=_S3_PART_SIZE)
         written.add(key)
 
     for obj in client.list_objects(config.bucket, prefix=f"{folder}/", recursive=True):

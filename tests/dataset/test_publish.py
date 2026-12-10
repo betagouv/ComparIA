@@ -180,3 +180,29 @@ def test_the_raw_dataset_never_goes_to_a_public_repository(monkeypatch, tmp_path
     else:
         raise AssertionError("pushed the raw dataset to a public repository")
     assert hub.committed == []
+
+
+def test_a_large_file_stays_within_the_parts_of_scaleway(monkeypatch, tmp_path):
+    from minio.helpers import get_part_info
+
+    (tmp_path / "comparisons.parquet").write_text("x")
+    part_sizes: list[int] = []
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def fput_object(self, bucket, key, path, part_size=0):
+            part_sizes.append(part_size)
+
+        def list_objects(self, bucket, prefix, recursive):
+            return []
+
+    monkeypatch.setattr("minio.Minio", Client)
+
+    config = destination("s3", S3, ["normal"]).parsed_config()
+    publish_module._push_to_s3(config, "normal", tmp_path)
+
+    # Scaleway takes 1000 parts, where minio sizes them for the 10000 of AWS.
+    _, parts = get_part_info(40 * 1024**3, part_sizes[0])
+    assert parts <= 1000

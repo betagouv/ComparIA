@@ -14,6 +14,7 @@ const { request, countRequest, privateEnv } = vi.hoisted(() => ({
 vi.mock('$env/dynamic/private', () => ({ env: privateEnv }))
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
 vi.mock('$lib/fastapi-client', () => ({ api: { request }, UnauthorizedError: class {} }))
+vi.mock('$lib/localeCookie', () => ({}))
 vi.mock('$lib/i18n/runtime', () => ({ cookieMaxAge: 1000, defineCustomServerStrategy: () => {} }))
 vi.mock('$lib/i18n/server', () => ({
   paraglideMiddleware: (
@@ -306,7 +307,7 @@ describe('audience measurement', () => {
     expect(html).toContain('var u = "https://stats.test" + \'/\'')
     expect(html).toContain('_paq.push([\'setSiteId\', "42"])')
     expect(html).toContain('src="https://stats.test/matomo.php?idsite=42&amp;rec=1"')
-    expect(html).toContain("location.origin + '/invite/<redacted>'")
+    expect(html).toContain("location.origin + instancePath + '/invite/<redacted>'")
   })
 
   it('leaves Matomo out until the visitor answers', async () => {

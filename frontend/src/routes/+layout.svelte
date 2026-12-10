@@ -19,6 +19,7 @@
   import { provideLegalLinksContext } from '$lib/informational-pages.svelte'
   import { followMeasurementConsent } from '$lib/matomo'
   import { setModelsContext } from '$lib/models'
+  import { withoutInstancePath } from '$lib/routing'
   import { setCohortContext } from '$lib/stores/cohortStore.svelte'
   import { provideCookieConsentContext } from '$lib/stores/cookieConsent.svelte'
   import { provideSurveyContext } from '$lib/survey.svelte'
@@ -58,7 +59,7 @@
     const params = new SvelteURLSearchParams(page.url.searchParams)
     if (params.get('locale')) {
       params.delete('locale')
-      goto(resolve(`${page.url.pathname}?${params}${page.url.hash}`))
+      goto(resolve(`${withoutInstancePath(page.url.pathname)}?${params}${page.url.hash}`))
     }
 
     return stopFollowingConsent

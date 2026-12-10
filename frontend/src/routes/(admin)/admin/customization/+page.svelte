@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { asset } from '$app/paths'
   import { Button } from '$components/dsfr'
   import { FormColorInput, FormInput } from '$components/form'
   import Form from '$components/form/Form.svelte'
@@ -108,7 +109,7 @@
   const logoSrc = $derived(
     auth.config.has_custom_logo
       ? api.getPublicUrl('/auth/config/logo', { v: auth.config.logo_version ?? '' })
-      : '/orgs/comparia.png'
+      : asset('/orgs/comparia.png')
   )
 
   async function uploadLogo(e: Event) {

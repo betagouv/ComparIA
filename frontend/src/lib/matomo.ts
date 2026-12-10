@@ -4,6 +4,7 @@
 
 import { secureAttribute } from '$lib/cookies'
 import type { AuthConfig } from '$lib/generated/backend'
+import { instancePath } from '$lib/routing'
 import type { CookieConsentListener } from '$lib/stores/cookieConsent.svelte'
 
 export type MatomoConfig = { url: string; id: string }
@@ -47,8 +48,9 @@ const MARKUP = `<!-- Matomo -->
          for the whole visit, and nobody watched the recordings. */
       /* An invite link is a sign-in credential; keep the token off the
          analytics host. */
-      if (/^\\/invite\\/[^/]+/.test(location.pathname)) {
-        _paq.push(['setCustomUrl', location.origin + '/invite/<redacted>'])
+      var instancePath = %instance_path_js%
+      if (location.pathname.indexOf(instancePath + '/invite/') === 0) {
+        _paq.push(['setCustomUrl', location.origin + instancePath + '/invite/<redacted>'])
       }
       _paq.push(['trackPageView'])
       ;(function () {
@@ -97,6 +99,7 @@ export function fillMatomoPlaceholder(html: string, config: Measurement, load: b
     // One pass, so a value that looks like a placeholder is left as it is.
     const values: Record<string, string> = {
       nonce,
+      instance_path_js: scriptString(instancePath()),
       matomo_url_js: scriptString(config.url),
       matomo_id_js: scriptString(config.id),
       matomo_url_attr: escapeAttribute(config.url),
@@ -118,8 +121,9 @@ declare global {
 function startMatomo({ url, id }: MatomoConfig) {
   const paq: Paq = (window._paq = window._paq || ([] as unknown[][]))
   paq.push(['enableLinkTracking'])
-  if (/^\/invite\/[^/]+/.test(location.pathname)) {
-    paq.push(['setCustomUrl', location.origin + '/invite/<redacted>'])
+  const prefix = instancePath()
+  if (location.pathname.startsWith(`${prefix}/invite/`)) {
+    paq.push(['setCustomUrl', `${location.origin}${prefix}/invite/<redacted>`])
   }
   paq.push(['trackPageView'])
   paq.push(['setTrackerUrl', `${url}/matomo.php`])
