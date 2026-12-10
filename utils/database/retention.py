@@ -242,7 +242,7 @@ async def _apply(rule: _Rule) -> int:
     matches. A batch only picks rows that still match, so a run that stops
     halfway leaves nothing half done and the next one carries on."""
     if rule.whole_conversations:
-        return await _delete_conversations(rule)
+        return await delete_conversations(rule.where)
     total = 0
     while True:
         batch = select(rule.table.id).where(rule.where).limit(BATCH_SIZE)
@@ -261,8 +261,8 @@ async def _apply(rule: _Rule) -> int:
             return total
 
 
-async def _delete_conversations(rule: _Rule) -> int:
-    """Delete the comparisons the rule matches, in batches like _apply. The
+async def delete_conversations(where: ColumnElement[bool]) -> int:
+    """Delete the comparisons that match, in batches like _apply. The
     foreign keys carry no ON DELETE CASCADE: what points at a turn goes
     first, then the turns, then the model messages they pointed at."""
     total = 0
@@ -271,7 +271,7 @@ async def _delete_conversations(rule: _Rule) -> int:
             comparison_ids = (
                 await session.exec(
                     select(col(Comparison.id))
-                    .where(rule.where)
+                    .where(where)
                     .limit(CONVERSATION_BATCH_SIZE)
                 )
             ).all()

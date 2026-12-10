@@ -163,6 +163,17 @@ Accounts themselves are left to `purge-inactive`. Like it, the command is a dry 
 
 The Helm chart runs it daily with `cronjobs.purgeRetention`, off by default. Change the periods there and in the published privacy policy together: the policy is what people were told.
 
+### Moving to a new platform
+
+`comparia-cli db filter-migration` removes from a database what must not move with it. Run it on a copy restored for the move, at the schema of the target version (`alembic upgrade head`), never on a live arena: the conversations still waiting for their analysis are deleted too, so finish the analysis before taking the dump. Like the commands above it is a dry run until you pass `--apply`. It names the database it works on, then counts:
+
+- the accounts. All but the admins' are erased, the same erasure as for inactive accounts, including those an admin had deleted.
+- the comparisons. Only those of the open dataset and of the reserved dataset stay, by the conditions the publish run uses. The others are deleted with their turns, messages and check results, and counted once each, under the first reason that applies.
+- the messages the prompt check stopped, whose text is kept without a turn. They are deleted, as are the model answers no turn points at.
+- the rows each table loses. Compare them with the row counts of the database before and after.
+
+The public statistics and the ranking also count comparisons that are in neither dataset, so both move after it.
+
 ## Audience measurement
 
 Matomo only stays exempt from consent while its data is kept apart from the arena's. Comparisons no longer keep the Matomo visitor id, but older rows may still hold one. Count them, then clear them:
