@@ -8,7 +8,7 @@
   import { useToast } from '$lib/helpers/useToast.svelte'
   import { m } from '$lib/i18n/messages'
   import type { BotModel } from '$lib/models'
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
 
   let {
     models,
@@ -56,12 +56,18 @@
     return () => el?.removeEventListener('dsfr.conceal', fallBackToRandom)
   })
 
+  // The modal closes a moment after the second pick; a selector gone by then
+  // has nothing left to close.
+  let closeTimer: ReturnType<typeof setTimeout> | undefined
+  onDestroy(() => clearTimeout(closeTimer))
+
   function toggleModelSelection(): void {
     // If clicked on second model, close model selection modal
     if (modelsSelection.length === 2) {
       const modeSelectionModal = document.getElementById('modal-models-selection')
       if (modeSelectionModal) {
-        window.setTimeout(() => {
+        clearTimeout(closeTimer)
+        closeTimer = setTimeout(() => {
           // @ts-expect-error - DSFR is globally available
           window.dsfr(modeSelectionModal).modal.conceal()
         }, 300)
