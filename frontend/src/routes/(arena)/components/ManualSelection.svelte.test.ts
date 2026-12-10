@@ -7,6 +7,16 @@ import ViewPrompt from './ViewPrompt.svelte'
 const toast = vi.hoisted(() => vi.fn())
 vi.mock('$lib/helpers/useToast.svelte', () => ({ useToast: toast }))
 vi.mock('$lib/global.svelte', async (importOriginal) => globalContext(importOriginal))
+vi.mock('$lib/authContext.svelte', () => ({
+  getAuthContext: () => ({
+    config: {
+      default_locale: 'fr',
+      enabled_locales: ['fr'],
+      home_title: {},
+      home_prompt_placeholder: {}
+    }
+  })
+}))
 
 const model = (id: string, human_id: string, name: string, lab: string) => ({
   id,
