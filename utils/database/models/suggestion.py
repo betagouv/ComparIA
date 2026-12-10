@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import StringConstraints
 from sqlalchemy import UniqueConstraint
+from sqlalchemy.dialects.postgresql import TIMESTAMP
 from sqlmodel import Field, Relationship, SQLModel, String
 
 from utils.i18n import SupportedLocale
@@ -66,7 +67,7 @@ class SuggestionCategory(SQLModel, table=True):
     icon: str = Field(max_length=100)
     tooltip: str | None = Field(default=None, max_length=4_000)
     display_order: int = Field(default=0, ge=0)
-    archived_at: OptionalDatetime = Field(default=None, index=True)
+    archived_at: OptionalDatetime = Field(default=None, index=True, sa_type=TIMESTAMP)
     archived_by: uuid.UUID | None = Field(default=None, foreign_key="auth_user.id")
 
     suggestions: list["PromptSuggestion"] = Relationship(back_populates="category")
@@ -86,7 +87,7 @@ class PromptSuggestion(SQLModel, table=True):
     created_at: AutoDatetime
     updated_at: AutoDatetime
     created_by: uuid.UUID | None = Field(default=None, foreign_key="auth_user.id")
-    archived_at: OptionalDatetime = Field(default=None, index=True)
+    archived_at: OptionalDatetime = Field(default=None, index=True, sa_type=TIMESTAMP)
     archived_by: uuid.UUID | None = Field(default=None, foreign_key="auth_user.id")
 
     category: SuggestionCategory | None = Relationship(back_populates="suggestions")

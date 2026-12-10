@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -8,7 +7,7 @@ from sqlmodel import Field, SQLModel, String
 
 from utils.validation import StripAndEmptyAsNone
 
-from ..utils import ModelId, OptionalDatetime
+from ..utils import Datetime, ModelId, OptionalDatetime
 
 
 class AgentTraceReasoning(BaseModel, extra="forbid"):
@@ -152,9 +151,9 @@ class LLMMessageBase(SQLModel):
 
 
 class LLMMessageFinal(LLMMessageBase):
-    created_at: datetime
-    responded_at: datetime
-    updated_at: datetime
+    created_at: Datetime
+    responded_at: Datetime
+    updated_at: Datetime
     content: Annotated[str, StripAndEmptyAsNone]
     reasoning_content: Annotated[str | None, StripAndEmptyAsNone]
 

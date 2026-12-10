@@ -10,7 +10,7 @@ import logging
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
-from altcha import Challenge, ChallengeOptions, create_challenge, verify_solution
+from altcha.v1 import Challenge, ChallengeOptions, create_challenge, verify_solution
 
 from backend.config import (
     ALTCHA_CHALLENGE_EXPIRY_SECONDS,

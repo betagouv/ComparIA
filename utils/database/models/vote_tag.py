@@ -3,7 +3,7 @@ import uuid
 from typing import Annotated, Literal, get_args
 
 from pydantic import AfterValidator, StringConstraints, field_validator
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP
 from sqlmodel import Field, SQLModel, String
 
 from utils.i18n import TranslatableRaw
@@ -42,7 +42,7 @@ class VoteTagBase(BaseDBModel):
     # read their label from the translation files instead.
     labels: Annotated[TranslatableRaw[str] | None, Field(sa_type=JSONB)] = None
     display_order: int = Field(default=0, ge=0)
-    archived_at: OptionalDatetime = Field(default=None, index=True)
+    archived_at: OptionalDatetime = Field(default=None, index=True, sa_type=TIMESTAMP)
     archived_by: uuid.UUID | None = Field(default=None, foreign_key="auth_user.id")
 
 
