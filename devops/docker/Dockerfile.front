@@ -1,5 +1,5 @@
 # Multi-stage build optimisé avec buildx
-FROM public.ecr.aws/docker/library/node:26@sha256:1b84b89ada025e3b14543cbb837ffaa1c1b5273b841c5b94dd1a8f9c1d8cf7fe AS builder
+FROM public.ecr.aws/docker/library/node:26@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff AS builder
 
 WORKDIR /app
 RUN npm install -g yarn@1.22.22
@@ -12,7 +12,7 @@ ENV PUBLIC_API_URL=$PUBLIC_API_URL MATOMO_ID=$MATOMO_ID MATOMO_URL=$MATOMO_URL P
 
 RUN yarn build && yarn install --production --ignore-scripts
 
-FROM public.ecr.aws/docker/library/node:26-alpine@sha256:6f08a523443ddedf52941874c203475b0ad503e859ad70cb26ab8be9a517dbd5 AS runtime
+FROM public.ecr.aws/docker/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime
 WORKDIR /app
 
 # Copier le build et les dépendances de production. The image already ships
