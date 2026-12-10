@@ -192,12 +192,17 @@
   })
 
   function toolLabel(key: string) {
-    return tools.find((tool) => tool.key === key)?.label ?? key
+    const tool = tools.find((tool) => tool.key === key)
+    return (tool && locales.pickTranslation(tool.label)) ?? key
   }
 
   // A saved tool that has since been removed still shows, to be unticked.
   const toolChoices = $derived([
-    ...tools.map((tool) => ({ key: tool.key, label: tool.label, enabled: tool.enabled ?? false })),
+    ...tools.map((tool) => ({
+      key: tool.key,
+      label: toolLabel(tool.key),
+      enabled: tool.enabled ?? false
+    })),
     ...values.tool_keys
       .filter((key) => !tools.some((tool) => tool.key === key))
       .map((key) => ({ key, label: key, enabled: false }))

@@ -38,7 +38,8 @@
   const labelOf = (mode: SelectionModeAdmin) => modeLabel(mode, locales)
 
   function toolLabel(key: string) {
-    return data.tools.find((tool) => tool.key === key)?.label ?? key
+    const tool = data.tools.find((tool) => tool.key === key)
+    return (tool && locales.pickTranslation(tool.label)) ?? key
   }
 
   async function reorder(from: number, to: number) {
