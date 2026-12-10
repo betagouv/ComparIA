@@ -49,7 +49,7 @@ jobs:
           MESSAGES = "frontend/locales/messages"
           BASE = json.load(open("frontend/comparia.inlang/settings.json"))["baseLocale"]
           # A language is checked once it covers this share of the base keys
-          COVERAGE = 0.9
+          COVERAGE = 0.8
           MAX_LISTED = 50
 
           def leaves(d, parent=""):
