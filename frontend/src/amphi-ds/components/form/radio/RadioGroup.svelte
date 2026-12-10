@@ -1,14 +1,15 @@
 <script lang="ts">
   import Field from '../field/Field.svelte'
-  import Fieldset from '../fieldset/Fieldset.svelte'
+  import { extractFieldsetProps, Fieldset } from '../fieldset'
   import { radioClass, type RadioGroupProps } from './radio'
 
-  let { value = $bindable(), options, size = 'md', ...props }: RadioGroupProps = $props()
+  let { value = $bindable(), options, size = 'md', ...props_ }: RadioGroupProps = $props()
 
+  const [fieldProps, _props] = $derived(extractFieldsetProps(props_))
   const c = $derived(radioClass({ size }))
 </script>
 
-<Fieldset {...props}>
+<Fieldset {...fieldProps}>
   {#snippet formItem(itemProps)}
     {#each options as { choice, ...option }, i (choice)}
       <Field {...itemProps} {...option} {size} inner>
