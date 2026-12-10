@@ -38,13 +38,13 @@
       {@render formItem?.(formItemProps)}
     {/if}
     {#if icon}<Icon {icon} {size} />{/if}
-    <span class={['text-grey-950 inline-flex flex-col', { sm: 'text-sm', md: 'text-base' }[size]]}>
+    <span class={['inline-flex flex-col', { sm: 'text-sm', md: 'text-base' }[size]]}>
       <span>
         {label}
         {#if required}<span class="text-red-600">*</span>{/if}
       </span>
       {#if help}
-        <span class={['text-grey-700 text-xs']}>{help}</span>
+        <span class={['text-xs', disabled ? 'text-grey-500' : 'text-grey-700']}>{help}</span>
       {/if}
     </span>
   </label>

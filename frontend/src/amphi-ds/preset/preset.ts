@@ -114,6 +114,22 @@ export default definePreset(() => {
       }
     },
     shortcuts: [...button.shortcuts, ...checkbox.shortcuts, ...radio.shortcuts],
-    safelist: [...button.safelist]
+    safelist: [...button.safelist],
+    variants: [
+      (matcher) => {
+        const prefix = 'has-not-['
+        if (!matcher.startsWith(prefix)) return
+
+        const end = matcher.indexOf(']:', prefix.length)
+        if (end < 0) return
+
+        const innerSelector = matcher.slice(prefix.length, end)
+
+        return {
+          matcher: matcher.slice(end + 2),
+          selector: (s) => `${s}:not(:has(${innerSelector}))`
+        }
+      }
+    ]
   }
 })

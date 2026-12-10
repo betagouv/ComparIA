@@ -40,7 +40,7 @@
 >
   <legend
     class={[
-      'text-grey-950 inline-flex flex-col',
+      'text-grey-950 mb-2 font-bold inline-flex flex-col',
       { sm: 'text-sm', md: 'text-base' }[size],
       { 'sr-only': tiled }
     ]}

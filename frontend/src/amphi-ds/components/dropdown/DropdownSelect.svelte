@@ -6,5 +6,5 @@
 </script>
 
 <Dropdown {...props} disabledNavigation>
-  <RadioGroup bind:value {id} {options} label={selectorLabel} size="sm" tiled />
+  <RadioGroup bind:value {id} {options} label={selectorLabel} size="sm" layout="selector" />
 </Dropdown>

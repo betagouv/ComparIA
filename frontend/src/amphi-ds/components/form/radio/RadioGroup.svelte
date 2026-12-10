@@ -7,19 +7,21 @@
     value = $bindable(),
     options,
     size = 'md',
-    tiled = false,
+    layout = 'form',
+    variant = 'neutral',
     ...props_
   }: RadioGroupProps = $props()
 
   const [fieldProps, _props] = $derived(extractFieldsetProps(props_))
-  const c = $derived(radioClass({ size, tiled }))
+  const c = $derived(radioClass({ size, layout, variant }))
+  const tiled = $derived(layout !== 'form')
 </script>
 
 <Fieldset {...fieldProps} {tiled}>
   {#snippet formItem(itemProps)}
-    <ul>
+    <ul class={c.container}>
       {#each options as { choice, ...option }, i (choice)}
-        <li class={c.container}>
+        <li class={c.item}>
           <Field {...itemProps} {...option} {size} inner class="inline-flex items-center">
             {#snippet formItem(itemOptionProps)}
               <input
@@ -32,9 +34,7 @@
                 bind:group={value}
                 class="peer sr-only"
               />
-              {#if !tiled}
-                <span class={c.icon} aria-hidden="true"></span>
-              {/if}
+              <span class={c.checker} aria-hidden="true"></span>
             {/snippet}
           </Field>
         </li>
