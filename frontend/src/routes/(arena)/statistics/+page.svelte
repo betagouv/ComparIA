@@ -57,8 +57,9 @@
         {#each periods as period (period.value)}<a
             href={resolve(`/statistics?period=${period.value}`)}
             aria-current={data.statistics.period === period.value ? 'page' : undefined}
-            >{period.label}</a
-          >{/each}
+          >
+            {period.label}
+          </a>{/each}
       </div>
     </nav>
 

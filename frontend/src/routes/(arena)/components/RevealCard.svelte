@@ -450,8 +450,9 @@
                 onclick={() => onImpactTabChange(tab.id)}
                 onkeydown={(event) =>
                   selectTab(event, ['explanation', 'equivalences'], impactTab, onImpactTabChange)}
-                >{tab.label}</button
               >
+                {tab.label}
+              </button>
             {/each}
           </div>
         </div>

@@ -212,8 +212,10 @@
             data-fr-opened="false"
             aria-controls="{id}-modal-model"
             class="text-black!"
-            onclick={() => (selectedModel = row.id)}>{row.model.human_id}</a
+            onclick={() => (selectedModel = row.id)}
           >
+            {row.model.human_id}
+          </a>
         {:else}
           <!-- Voted on, then dropped from the catalogue, so there is no model
                card to open. Still listed: it is part of the user's record. -->

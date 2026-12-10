@@ -44,8 +44,9 @@
             aria-controls={modalId}
             href="#{model.human_id}"
             onclick={() => onModelSelected(model.id)}
-            ><span class="font-extrabold">{model.name}</span></a
           >
+            <span class="font-extrabold">{model.name}</span>
+          </a>
         </div>
       </h3>
 

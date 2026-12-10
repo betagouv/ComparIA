@@ -309,11 +309,11 @@
                   <p class="mb-0! leading-relaxed! text-grey text-[12px]!">
                     {m[`ranking.energy.views.graph.tooltip.${item.key}`]()}
                   </p>
-                  <strong class="ms-auto"
-                    >{item.key === 'elo'
+                  <strong class="ms-auto">
+                    {item.key === 'elo'
                       ? hoveredModelData.data[item.key]
-                      : hoveredModelData[item.key]}</strong
-                  >
+                      : hoveredModelData[item.key]}
+                  </strong>
                 </div>
               {/each}
 

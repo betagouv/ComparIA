@@ -111,9 +111,9 @@
           {m['form.containsErrors']()}
           {#each anyError as [errId, errMsg], i (i)}
             <li class="block!">
-              {#if errId}<a href="#{errId}"
-                  >"{items?.find((item) => item.id === errId)?.label ?? errId}"</a
-                >:
+              {#if errId}<a href="#{errId}">
+                  "{items?.find((item) => item.id === errId)?.label ?? errId}"
+                </a>:
               {/if}{errMsg}
             </li>
           {/each}

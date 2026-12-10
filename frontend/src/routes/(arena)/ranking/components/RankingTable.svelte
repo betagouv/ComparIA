@@ -321,12 +321,12 @@
           <span aria-hidden="true">{roman(model.data.rankClass)}</span>
           <!-- On its own a numeral reads as "I". Spell the column and the
                ranks it covers out for anyone who cannot see the chip. -->
-          <span class="fr-sr-only"
-            >{m['ranking.table.data.cols.rank']()}
+          <span class="fr-sr-only">
+            {m['ranking.table.data.cols.rank']()}
             {roman(model.data.rankClass)}, {rankClassLabel(
               commons.rankClasses[model.data.rankClass]
-            )}</span
-          >
+            )}
+          </span>
         </span>
       {/if}
     {:else if col.id === 'name'}
@@ -345,8 +345,10 @@
           data-fr-opened="false"
           aria-controls="{id}-modal-model"
           class="text-black!"
-          onclick={() => (selectedModel = model.id)}>{model.human_id}</a
+          onclick={() => (selectedModel = model.id)}
         >
+          {model.human_id}
+        </a>
         {#if isUncertain(model)}
           <span class="fr-sr-only">({m['ranking.table.uncertain']({ count: greySpread! })})</span>
         {/if}

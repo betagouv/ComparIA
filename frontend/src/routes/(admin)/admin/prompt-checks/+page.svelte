@@ -412,8 +412,9 @@
             <div
               class="gap-3 mb-4 pb-4 flex flex-wrap items-center border-0 border-b border-solid border-[--border-default-grey]"
             >
-              <span class="text-sm text-grey">{m['admin.promptChecks.bench.decisionLegend']()}</span
-              >
+              <span class="text-sm text-grey">
+                {m['admin.promptChecks.bench.decisionLegend']()}
+              </span>
               <span
                 id="prompt-check-bench-decision"
                 class="gap-2 px-3 py-1 text-dark-grey font-bold flex items-center rounded-full"
@@ -450,9 +451,9 @@
                 {@const tone = row.triggered ? actionTone[row.action].color : 'var(--grey-425-625)'}
                 <li id={`prompt-check-bench-row-${row.key}`}>
                   <div class="gap-2 mb-1 flex flex-wrap items-baseline">
-                    <span class="text-sm text-dark-grey min-w-0 font-medium flex-1"
-                      >{row.label}</span
-                    >
+                    <span class="text-sm text-dark-grey min-w-0 font-medium flex-1">
+                      {row.label}
+                    </span>
                     <span class="text-dark-grey font-bold w-[4.25rem] text-right tabular-nums">
                       {formatScore(row.score)}
                     </span>

@@ -213,9 +213,9 @@
             alt=""
             class="me-2"
           />
-          <span class="organisation md:inline hidden">{opt.lab.name}/</span><strong
-            >{opt.name}</strong
-          >
+          <span class="organisation md:inline hidden">{opt.lab.name}/</span><strong>
+            {opt.name}
+          </strong>
         </div>
         {#if opt.disabled}
           <p class="text-xs! mb-0! mt-2! text-grey">

@@ -109,10 +109,9 @@
             r="3"
             fill={colors[decision]}
           >
-            <title
-              >{shortDate(point.date)} — {labels[decision]} : {point.by_decision[decision] ??
-                0}</title
-            >
+            <title>
+              {shortDate(point.date)} — {labels[decision]} : {point.by_decision[decision] ?? 0}
+            </title>
           </circle>
         {/each}
       {/each}

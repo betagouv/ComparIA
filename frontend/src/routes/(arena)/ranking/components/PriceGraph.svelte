@@ -296,8 +296,10 @@
                 x={xScale(llm.x) + (flip ? -1 : 1) * (dotRadius + 6)}
                 y={yScale(llm.y) - dotRadius - 4}
                 text-anchor={flip ? 'end' : 'start'}
-                aria-hidden="true">{llm.human_id}</text
+                aria-hidden="true"
               >
+                {llm.human_id}
+              </text>
             {/each}
           {/if}
         </svg>
@@ -352,8 +354,9 @@
 
       <div class="text-center">
         <Icon icon="i-ri-money-euro-circle-line" class="text-primary" />
-        <strong>{m['ranking.price.views.graph.xLabel']({ currency: commons.currency.code })}</strong
-        >
+        <strong>
+          {m['ranking.price.views.graph.xLabel']({ currency: commons.currency.code })}
+        </strong>
       </div>
     </div>
   </div>

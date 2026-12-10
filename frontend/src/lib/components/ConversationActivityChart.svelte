@@ -133,11 +133,11 @@
     <h3 id={titleId} class={compact ? 'sr-only' : 'fr-h5 mb-0!'}>{title}</h3>
   </figcaption>
   <div class={['legend', compact ? 'legend--compact' : 'mt-4']} aria-hidden="true">
-    <span><span class="swatch prompts"></span>{labels.prompts}</span><span
-      ><span class="swatch conversations"></span>{labels.conversations}</span
-    >{#if current && (projected('prompts') !== null || projected('conversations') !== null)}<span
-        ><span class="swatch estimate"></span>{labels.estimate}</span
-      >{/if}
+    <span><span class="swatch prompts"></span>{labels.prompts}</span><span>
+      <span class="swatch conversations"></span>{labels.conversations}
+    </span>{#if current && (projected('prompts') !== null || projected('conversations') !== null)}<span>
+        <span class="swatch estimate"></span>{labels.estimate}
+      </span>{/if}
   </div>
   <!-- Focusable: the chart is wider than the box on small screens, and a
        keyboard user with no stop inside it can never scroll to the right.
@@ -164,9 +164,9 @@
           y2={yScale(tick)}
           class="grid-line"
         />
-        <text x={margin.left - 12} y={yScale(tick) + 5} text-anchor="end" class="axis-label"
-          >{tick}</text
-        >
+        <text x={margin.left - 12} y={yScale(tick) + 5} text-anchor="end" class="axis-label">
+          {tick}
+        </text>
       {/each}
       <line
         x1={margin.left}
@@ -179,8 +179,10 @@
           x={xScale(points[index].date)}
           y={height - 14}
           text-anchor="middle"
-          class="axis-label">{formatDate(points[index].date)}</text
-        >{/each}
+          class="axis-label"
+        >
+          {formatDate(points[index].date)}
+        </text>{/each}
       <path d={makePath('prompts')} class="activity-line prompts-line" />
       <path d={makePath('conversations')} class="activity-line conversations-line" />
       {#each ['prompts', 'conversations'] as const as key (key)}
@@ -192,8 +194,9 @@
             cy={yScale(value)}
             r="5"
             class="estimate-point {key}-estimate"
-            ><title>{formatDate(current.date)}: {estimateText(key)} {labels[key]}</title></circle
           >
+            <title>{formatDate(current.date)}: {estimateText(key)} {labels[key]}</title>
+          </circle>
         {/if}
       {/each}
       {#each fullPoints as point (point.date)}
@@ -202,16 +205,17 @@
           cy={yScale(point.prompts)}
           r="4"
           class="activity-point prompts-point"
-          ><title>{formatDate(point.date)}: {point.prompts} {labels.prompts}</title></circle
         >
+          <title>{formatDate(point.date)}: {point.prompts} {labels.prompts}</title>
+        </circle>
         <circle
           cx={xScale(point.date)}
           cy={yScale(point.conversations)}
           r="4"
           class="activity-point conversations-point"
-          ><title>{formatDate(point.date)}: {point.conversations} {labels.conversations}</title
-          ></circle
         >
+          <title>{formatDate(point.date)}: {point.conversations} {labels.conversations}</title>
+        </circle>
       {/each}
     </svg>
   </div>
@@ -223,21 +227,23 @@
           <div class="fr-table__content">
             <table>
               <caption class="fr-sr-only">{title}</caption>
-              <thead
-                ><tr
-                  ><th scope="col">{labels.date}</th><th scope="col">{labels.prompts}</th><th
-                    scope="col">{labels.conversations}</th
-                  ></tr
-                ></thead
-              ><tbody
-                >{#each points as point (point.date)}<tr
-                    >{#if point.partial}<td>{formatDate(point.date)} ({labels.ongoing})</td><td
-                        >{estimateText('prompts')}</td
-                      ><td>{estimateText('conversations')}</td>{:else}<td
-                        >{formatDate(point.date)}</td
-                      ><td>{point.prompts}</td><td>{point.conversations}</td>{/if}</tr
-                  >{/each}</tbody
-              >
+              <thead>
+                <tr>
+                  <th scope="col">{labels.date}</th><th scope="col">{labels.prompts}</th><th
+                    scope="col"
+                  >
+                    {labels.conversations}
+                  </th>
+                </tr>
+              </thead><tbody>
+                {#each points as point (point.date)}<tr>
+                    {#if point.partial}<td>{formatDate(point.date)} ({labels.ongoing})</td><td>
+                        {estimateText('prompts')}
+                      </td><td>{estimateText('conversations')}</td>{:else}<td>
+                        {formatDate(point.date)}
+                      </td><td>{point.prompts}</td><td>{point.conversations}</td>{/if}
+                  </tr>{/each}
+              </tbody>
             </table>
           </div>
         </div>

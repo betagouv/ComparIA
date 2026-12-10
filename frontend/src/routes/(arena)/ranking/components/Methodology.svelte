@@ -247,9 +247,9 @@
     <ul class="mt-6! m-0! p-0! max-w-[640px] list-none!">
       {#each ['both_good', 'both_bad', 'idk'] as const as choice (choice)}
         <li class="not-last:mb-3 pb-3 p-0!">
-          <span class="text-[14px]"
-            >{@html sanitize(m[`ranking.methodo.personal.choices.${choice}`]())}</span
-          >
+          <span class="text-[14px]">
+            {@html sanitize(m[`ranking.methodo.personal.choices.${choice}`]())}
+          </span>
         </li>
       {/each}
     </ul>

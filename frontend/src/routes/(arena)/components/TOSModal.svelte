@@ -139,8 +139,10 @@
               class="fr-btn--close fr-btn"
               type="button"
               aria-controls="fr-modal-welcome"
-              onclick={cancelPendingAction}>{m['consent.close']()}</button
+              onclick={cancelPendingAction}
             >
+              {m['consent.close']()}
+            </button>
           </div>
           <div class="fr-modal__content px-7">
             {#if terms}

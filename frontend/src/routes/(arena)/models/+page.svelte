@@ -200,8 +200,9 @@
               {#snippet labelSlot({ option })}
                 <div class="flex w-full items-center justify-between">
                   <div class="me-4 whitespace-nowrap">
-                    {#if f.id === 'sizes' && option.value !== 'all'}<strong>{option.value} :</strong
-                      >{/if}
+                    {#if f.id === 'sizes' && option.value !== 'all'}<strong>
+                        {option.value} :
+                      </strong>{/if}
                     {'label' in option ? option.label : option.value}
                   </div>
                   <div class="text-sm text-[--grey-625-425]">

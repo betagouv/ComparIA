@@ -105,9 +105,9 @@
               <dd class="m-0!">
                 {#if conversation.contains_pii}
                   <details>
-                    <summary class="cursor-pointer"
-                      >{m['admin.activity.conversation.show']()}</summary
-                    >
+                    <summary class="cursor-pointer">
+                      {m['admin.activity.conversation.show']()}
+                    </summary>
                     {conversation.short_summary}
                   </details>
                 {:else}

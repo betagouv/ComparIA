@@ -168,8 +168,10 @@
         data-fr-opened="false"
         aria-controls="{id}-modal-model"
         class="text-black!"
-        onclick={() => (selectedModel = model.id)}>{model.human_id}</a
+        onclick={() => (selectedModel = model.id)}
       >
+        {model.human_id}
+      </a>
     {:else if col.id === 'total_positive_prefs' || col.id === 'total_negative_prefs'}
       <strong>{model[col.id]}</strong>
     {:else if col.id === 'positive_prefs_ratio'}

@@ -677,9 +677,9 @@
         {#each formOptions as option, index (option.key ?? `new-${index}`)}
           <div class="rounded-lg p-3 pb-5 w-full border-1 border-[--border-default-grey]">
             <div class="mb-2 gap-2 flex items-center justify-between">
-              <span class="text-sm font-bold"
-                >{m['survey.admin.optionN']({ index: index + 1 })}</span
-              >
+              <span class="text-sm font-bold">
+                {m['survey.admin.optionN']({ index: index + 1 })}
+              </span>
               <Button
                 size="sm"
                 variant="tertiary-no-outline"

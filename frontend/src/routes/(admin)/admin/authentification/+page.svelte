@@ -306,8 +306,10 @@
               <div class="gap-3 flex items-center">
                 <span
                   id="settings-oidc-secret-masked"
-                  class="fr-text--sm text-[--text-mention-grey]">••••••••••••</span
+                  class="fr-text--sm text-[--text-mention-grey]"
                 >
+                  ••••••••••••
+                </span>
                 <button
                   type="button"
                   id="settings-oidc-secret-replace"

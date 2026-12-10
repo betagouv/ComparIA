@@ -459,11 +459,11 @@
               onclick={() => openCategoryStatusModal(group.category)}
             >
               <Icon icon={isArchived ? 'i-ri-inbox-unarchive-line' : 'i-ri-archive-line'} />
-              <span
-                >{isArchived
+              <span>
+                {isArchived
                   ? m['admin.suggestions.restoreCategory']()
-                  : m['admin.suggestions.archiveCategory']()}</span
-              >
+                  : m['admin.suggestions.archiveCategory']()}
+              </span>
             </Button>
           {/if}
         </header>
@@ -493,11 +493,11 @@
                       ? 'i-ri-inbox-unarchive-line'
                       : 'i-ri-archive-line'}
                   />
-                  <span
-                    >{suggestion.status === 'archived'
+                  <span>
+                    {suggestion.status === 'archived'
                       ? m['admin.suggestions.restore']()
-                      : m['admin.suggestions.archive']()}</span
-                  >
+                      : m['admin.suggestions.archive']()}
+                  </span>
                 </Button>
               </li>
             {/each}
