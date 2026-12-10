@@ -69,7 +69,10 @@ async def log_archived(
         query = select(
             Comparison.archived, Comparison.archived_reason, Comparison.created_at
         )
-        all_items = pl.DataFrame((await session.exec(query)).all())
+        # Most rows have no archived reason: read them all before typing the column.
+        all_items = pl.DataFrame(
+            (await session.exec(query)).all(), infer_schema_length=None
+        )
 
         all_items_count = len(all_items)
         last_items_count = len(all_items.filter(pl.col("created_at") > last_n_date))
