@@ -254,6 +254,9 @@ class PublishRun(BaseDBModel, table=True):
     # None while the run is going, then whether it finished.
     succeeded: bool | None = None
     error: str | None = None
+    # Something a run that succeeded left undone, such as old files an S3 key
+    # was not allowed to delete. The data was sent.
+    warning: str | None = None
     # What the open dataset carried, and what analysis kept out of it. Both are
     # null for a run that did not rebuild the open dataset. A held-back share
     # that jumps from two percent to forty is the alarm that the analysis
@@ -285,6 +288,7 @@ class AdminPublishRun(SQLModel):
     finished_at: datetime | None
     succeeded: bool | None
     error: str | None
+    warning: str | None
     held_back: int | None
     published: int | None
     reserved: int | None
