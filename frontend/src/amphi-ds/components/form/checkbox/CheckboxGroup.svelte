@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { extractFieldsetProps, Fieldset } from '../fieldset'
+  import { extractFieldsetProps, Fieldset } from '../fields'
   import { checkboxClass, type CheckboxGroupProps } from './checkbox'
   import Checkbox from './Checkbox.svelte'
 

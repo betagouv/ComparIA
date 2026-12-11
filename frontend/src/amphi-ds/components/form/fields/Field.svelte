@@ -9,7 +9,7 @@
     required,
     disabled,
     hidden,
-    errors,
+    errors = $bindable(),
     icon,
     size = 'md',
     inner = false,
@@ -23,6 +23,13 @@
   })
   const error = $derived(errors?.[id])
 
+  function cleanErrors() {
+    console.log('change')
+    if (errors && error) {
+      delete errors[id]
+    }
+  }
+
   const formItemProps = $derived({
     id,
     required,
@@ -35,7 +42,7 @@
 <div {...props} id={ids.field} class={['ads-field', props.class]}>
   <label class="gap-2 inline-flex items-center" for={!inner ? id : undefined}>
     {#if inner}
-      {@render formItem?.(formItemProps)}
+      {@render formItem?.(formItemProps, cleanErrors)}
     {/if}
     {#if icon}<Icon {icon} {size} />{/if}
     <span class={['inline-flex flex-col', { sm: 'text-sm', md: 'text-base' }[size]]}>
@@ -50,7 +57,7 @@
   </label>
 
   {#if !inner}
-    {@render formItem?.(formItemProps)}
+    {@render formItem?.(formItemProps, cleanErrors)}
   {/if}
 
   <div hidden={!error} id={ids.messages} aria-live="polite" class="ads-form-errors">

@@ -1,7 +1,6 @@
-import type { Snippet } from 'svelte'
 import type { SvelteHTMLElements } from 'svelte/elements'
 import { split } from '../../../utils/object'
-import type { BaseFormFieldProps, FormItemSnippetProps } from '../formItems'
+import type { BaseFormFieldProps, FormItemSnippet } from '../formItems'
 import { baseFormFieldProps } from '../formItems'
 
 export type FormFieldComponentProps = BaseFormFieldProps & {
@@ -10,7 +9,7 @@ export type FormFieldComponentProps = BaseFormFieldProps & {
 
 export type FormFieldProps = SvelteHTMLElements['div'] &
   FormFieldComponentProps & {
-    formItem: Snippet<[FormItemSnippetProps]>
+    formItem: FormItemSnippet
   }
 
 export const fieldProps = [

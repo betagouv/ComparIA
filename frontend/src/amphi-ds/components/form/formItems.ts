@@ -20,10 +20,11 @@ export type FormItemSnippetProps = {
   'aria-describedby'?: string
   'aria-invalid'?: 'true'
 }
+export type FormItemSnippet = Snippet<[FormItemSnippetProps, cleanErrors: () => void]>
 
 export type BaseFormFieldProps = {
   id: string
-  label: string | Snippet<[FormItemSnippetProps]>
+  label: string
   required?: boolean
   disabled?: boolean
   hidden?: boolean

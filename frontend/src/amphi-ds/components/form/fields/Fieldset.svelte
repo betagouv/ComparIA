@@ -9,7 +9,7 @@
     required,
     disabled,
     hidden,
-    errors,
+    errors = $bindable(),
     icon,
     size = 'md',
     tiled = false,
@@ -22,7 +22,12 @@
     legend: `fieldset-legend-${id}`,
     messages: `fieldset-messages-${id}`
   })
+
   const error = $derived(errors?.[id])
+  function cleanErrors() {
+    if (errors && error) delete errors[id]
+  }
+
   const formItemProps = $derived({
     id,
     required,
@@ -56,7 +61,7 @@
     {/if}
   </legend>
 
-  {@render formItem?.(formItemProps)}
+  {@render formItem?.(formItemProps, cleanErrors)}
 
   <div
     hidden={!error}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { extractFieldProps, Field } from '../field'
+  import { extractFieldProps, Field } from '../fields'
   import { checkboxClass, type CheckboxProps } from './checkbox'
 
   let {
