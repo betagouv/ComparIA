@@ -6,7 +6,9 @@ permissions:
 on:
   push:
     branches:
-      - feat/instance-path
+      - staging
+      - prod/fr
+      - prod/da
 
 jobs:
   build-and-push:
@@ -36,10 +38,12 @@ jobs:
 
       - name: Package and push the chart
         run: |
-          # 0.2.x: the run number restarts with this workflow, and 0.1.x already
-          # holds 0.1.5, so the Instances that follow the newest chart would
-          # never pick a 0.1.1. The pinned Instances stay on their 0.1.x.
+          # One channel per branch: the Instance of the branch follows the newest
+          # chart whose version ends with its channel (staging, prod-fr, prod-da).
+          # The run number is shared by the branches, so versions stay unique.
+          channel="${GITHUB_REF_NAME//\//-}"
+          version="0.2.${{ github.run_number }}-${channel}"
           helm package devops/helm/comparia \
-            --version "0.2.${{ github.run_number }}" \
+            --version "${version}" \
             --app-version "${{ github.sha }}"
-          helm push "comparia-0.2.${{ github.run_number }}.tgz" "oci://${REGISTRY}"
+          helm push "comparia-${version}.tgz" "oci://${REGISTRY}"
