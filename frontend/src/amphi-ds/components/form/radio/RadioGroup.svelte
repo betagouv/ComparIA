@@ -1,6 +1,5 @@
 <script lang="ts">
-  import Field from '../field/Field.svelte'
-  import { extractFieldsetProps, Fieldset } from '../fieldset'
+  import { extractFieldsetProps, Field, Fieldset } from '../fields'
   import { radioClass, type RadioGroupProps } from './radio'
 
   let {
@@ -22,7 +21,7 @@
     <ul class={c.container}>
       {#each options as { choice, ...option }, i (choice)}
         <li class={c.item}>
-          <Field {...itemProps} {...option} {size} inner class="inline-flex items-center">
+          <Field {...itemProps} {...option} {size} inner>
             {#snippet formItem(itemOptionProps)}
               <input
                 {...itemOptionProps}

@@ -129,6 +129,15 @@ export default definePreset(() => {
           matcher: matcher.slice(end + 2),
           selector: (s) => `${s}:not(:has(${innerSelector}))`
         }
+      },
+      (matcher) => {
+        const prefix = 'has-aria-invalid:'
+        if (!matcher.startsWith(prefix)) return matcher
+
+        return {
+          matcher: matcher.slice(prefix.length),
+          selector: (s) => `${s}:has([aria-invalid="true"])`
+        }
       }
     ]
   }

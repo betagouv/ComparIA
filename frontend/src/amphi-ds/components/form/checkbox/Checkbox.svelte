@@ -13,7 +13,7 @@
   const c = $derived(checkboxClass({ size: fieldProps.size, layout, variant }))
 </script>
 
-<Field {...fieldProps} inner class="inline-flex items-center">
+<Field {...fieldProps} inner>
   {#snippet formItem(itemProps)}
     <input {...props} {...itemProps} type="checkbox" bind:checked={value} class="peer sr-only" />
     <span class={c.checker} aria-hidden="true"></span>
