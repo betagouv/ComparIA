@@ -85,7 +85,7 @@ async def main(
 
     run_id = await start_run() if record else None
     try:
-        built = await _export(
+        built, warnings = await _export(
             datasets, export_base_path, dry_run, use_cache, destination_id
         )
     except Exception as exc:
@@ -108,6 +108,7 @@ async def main(
                 published=counts.published if open_built else None,
                 held_back=counts.held_back if open_built else None,
                 reserved=counts.reserved if "reserved" in built else None,
+                warning="; ".join(warnings) or None,
             )
     finally:
         # The parquet files are the run's, not the instance's: they are what
@@ -125,7 +126,8 @@ async def _export(
     dry_run: bool,
     use_cache: bool,
     destination_id: uuid.UUID | None = None,
-) -> dict[Datasets, Path]:
+) -> tuple[dict[Datasets, Path], list[str]]:
+    """The datasets built, and the warnings of their sending."""
     destinations = (
         [] if dry_run else await enabled_destinations(destination_id=destination_id)
     )
@@ -164,14 +166,15 @@ async def _export(
 
     # Before the first comparison is read, and whether or not the run is
     # recorded: reserving for a partner relies on it, see reservation.py.
+    warnings: list[str] = []
     async with recording_sendings(datasets if destinations else []):
         built = await process_datasets(datasets, export_base_path, use_cache=use_cache)
         logger.info("Finished processing all datasets.")
 
         if destinations:
-            publish(destinations, built)
+            warnings = publish(destinations, built)
 
-    return built
+    return built, warnings
 
 
 if __name__ == "__main__":
