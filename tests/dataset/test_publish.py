@@ -206,3 +206,49 @@ def test_a_large_file_stays_within_the_parts_of_scaleway(monkeypatch, tmp_path):
     # Scaleway takes 1000 parts, where minio sizes them for the 10000 of AWS.
     _, parts = get_part_info(40 * 1024**3, part_sizes[0])
     assert parts <= 1000
+
+
+class Bucket:
+    """Stands in for minio.Minio: a key that can write, and maybe not list."""
+
+    can_list = True
+    can_write = True
+
+    def __init__(self, *args, **kwargs):
+        self.uploaded: list[str] = []
+
+    def fput_object(self, bucket, key, path, part_size=0):
+        if not self.can_write:
+            raise RuntimeError("AccessDenied")
+        self.uploaded.append(key)
+
+    def list_objects(self, bucket, prefix, recursive):
+        if not self.can_list:
+            raise RuntimeError("AccessDenied")
+        return []
+
+
+def test_old_files_left_on_a_bucket_do_not_fail_the_run(monkeypatch, tmp_path):
+    (tmp_path / "comparisons-reserved.parquet").write_text("x")
+    monkeypatch.setattr(Bucket, "can_list", False)
+    monkeypatch.setattr("minio.Minio", Bucket)
+
+    warnings = publish(
+        [destination("partner", S3, ["reserved"])],
+        {"reserved": tmp_path},
+    )
+
+    assert warnings == ["partner (reserved): old files were not removed: AccessDenied"]
+
+
+def test_a_bucket_that_refuses_the_upload_still_fails_the_run(monkeypatch, tmp_path):
+    (tmp_path / "comparisons-reserved.parquet").write_text("x")
+    monkeypatch.setattr(Bucket, "can_write", False)
+    monkeypatch.setattr("minio.Minio", Bucket)
+
+    try:
+        publish([destination("partner", S3, ["reserved"])], {"reserved": tmp_path})
+    except DestinationError as exc:
+        assert "partner (reserved): AccessDenied" in str(exc)
+    else:
+        raise AssertionError("expected the run to fail")

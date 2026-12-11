@@ -144,7 +144,12 @@ def _push_to_huggingface(
     logger.info(f"Pushed the '{dataset}' dataset to '{repo_id}'.")
 
 
-def _push_to_s3(config: S3Config, dataset: Datasets, build_dir: Path) -> None:
+def _push_to_s3(config: S3Config, dataset: Datasets, build_dir: Path) -> str | None:
+    """
+    Upload the dataset, then remove the data files the upload did not replace.
+    Returns a warning when that clean-up failed: the data is already there, so
+    a key allowed to write but not to list or delete must not fail the run.
+    """
     from minio import Minio
 
     client = Minio(
@@ -163,12 +168,21 @@ def _push_to_s3(config: S3Config, dataset: Datasets, build_dir: Path) -> None:
         client.fput_object(config.bucket, key, str(path), part_size=_S3_PART_SIZE)
         written.add(key)
 
-    for obj in client.list_objects(config.bucket, prefix=f"{folder}/", recursive=True):
-        name = obj.object_name
-        if name and name not in written and name.endswith(_DATA_SUFFIXES):
-            client.remove_object(config.bucket, name)
-
     logger.info(f"Uploaded the '{dataset}' dataset to '{config.bucket}/{folder}'.")
+
+    try:
+        for obj in client.list_objects(
+            config.bucket, prefix=f"{folder}/", recursive=True
+        ):
+            name = obj.object_name
+            if name and name not in written and name.endswith(_DATA_SUFFIXES):
+                client.remove_object(config.bucket, name)
+    except Exception as exc:
+        logger.warning(
+            f"Uploaded to '{config.bucket}/{folder}' but could not remove old files: {exc}"
+        )
+        return f"old files were not removed: {exc}"
+    return None
 
 
 def _require_closed_repo(config: HuggingFaceConfig, dataset: Datasets) -> None:
@@ -202,15 +216,18 @@ def _require_closed_repo(config: HuggingFaceConfig, dataset: Datasets) -> None:
 
 def publish(
     destinations: list[PublishDestination], built: dict[Datasets, Path]
-) -> None:
+) -> list[str]:
     """
     Send every built dataset to every destination that asked for it. One
     destination failing does not stop the others, and the run still fails.
+    Returns the warnings of the sendings that went through with something
+    left undone.
 
     The raw dataset only goes to a closed Hugging Face repository. An S3 bucket is private unless its owner opened it, which the
     run cannot check.
     """
     failures: list[str] = []
+    warnings: list[str] = []
 
     for destination in destinations:
         try:
@@ -227,8 +244,8 @@ def publish(
             try:
                 if isinstance(config, HuggingFaceConfig):
                     _push_to_huggingface(config, dataset, build_dir)
-                else:
-                    _push_to_s3(config, dataset, build_dir)
+                elif warning := _push_to_s3(config, dataset, build_dir):
+                    warnings.append(f"{destination.name} ({dataset}): {warning}")
             except Exception as exc:
                 logger.exception(
                     f"Failed to send the '{dataset}' dataset to '{destination.name}'."
@@ -237,3 +254,4 @@ def publish(
 
     if failures:
         raise DestinationError("; ".join(failures))
+    return warnings
