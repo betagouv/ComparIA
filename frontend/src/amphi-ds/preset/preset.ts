@@ -10,7 +10,7 @@ import {
   transformerDirectives,
   transformerVariantGroup
 } from 'unocss'
-import { button, checkbox, radio } from '../components/styles'
+import { button, checkbox, radio, text } from '../components/styles'
 import { getThemeColors, getThemeColorsVariables } from './colors'
 import { getThemeText } from './text'
 
@@ -113,7 +113,7 @@ export default definePreset(() => {
         }
       }
     },
-    shortcuts: [...button.shortcuts, ...checkbox.shortcuts, ...radio.shortcuts],
+    shortcuts: [...button.shortcuts, ...checkbox.shortcuts, ...radio.shortcuts, ...text.shortcuts],
     safelist: [...button.safelist],
     variants: [
       (matcher) => {
