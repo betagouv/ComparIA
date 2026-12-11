@@ -137,11 +137,12 @@
 
   function runDetails(run: Run) {
     if (run.finished_at === null) return m['admin.publishing.historyPending']()
-    if (!run.error) return m['admin.publishing.historyNoError']()
     if (run.error === 'No rows produced, aborting export') {
       return m['admin.publishing.historyNoRows']()
     }
-    return m['admin.publishing.historyTechnicalError']()
+    if (run.error) return m['admin.publishing.historyError']({ error: run.error })
+    if (run.warning) return m['admin.publishing.historyWarning']({ warning: run.warning })
+    return m['admin.publishing.historyNoError']()
   }
 
   function runResult(run: Run) {
@@ -308,7 +309,9 @@
           {:else if col.id === 'status'}
             <Badge size="sm" text={runStatus(run)} variant={runVariant(run)} />
           {:else if col.id === 'details'}
-            <span class="fr-text--sm">{runDetails(run)}</span>
+            <span class="fr-text--sm min-w-80 block break-words whitespace-normal">
+              {runDetails(run)}
+            </span>
           {:else if col.id === 'result'}
             <span class="fr-text--sm">{runResult(run)}</span>
           {/if}
