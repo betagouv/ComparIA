@@ -229,6 +229,7 @@ export interface AdminPublishRun {
   finished_at: string | null;
   succeeded: boolean | null;
   error: string | null;
+  warning: string | null;
   held_back: number | null;
   published: number | null;
   reserved: number | null;

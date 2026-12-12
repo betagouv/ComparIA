@@ -530,7 +530,6 @@
             "historyRunning": "Kører",
             "historyStatus": "Status",
             "historySucceeded": "Succesfuld",
-            "historyTechnicalError": "Publikationen fejlede af tekniske årsager. Se serverloggene for detaljer.",
             "hourLabel": "Tid",
             "kindHuggingface": "Hugging Face",
             "kindLabel": "Destinationstype",

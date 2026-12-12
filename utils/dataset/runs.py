@@ -74,6 +74,7 @@ async def finish_run(
     published: int | None = None,
     held_back: int | None = None,
     reserved: int | None = None,
+    warning: str | None = None,
 ) -> None:
     async with get_session() as session:
         run = await session.get(PublishRun, run_id)
@@ -82,6 +83,7 @@ async def finish_run(
         run.finished_at = utc_now()
         run.succeeded = error is None
         run.error = error[:_ERROR_MAX] if error else None
+        run.warning = warning[:_ERROR_MAX] if warning else None
         run.published = published
         run.held_back = held_back
         run.reserved = reserved

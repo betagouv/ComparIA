@@ -37,7 +37,7 @@ def exercise_export(monkeypatch, tmp_path, datasets):
     monkeypatch.setattr(lint_module, "lint", prepare)
     monkeypatch.setattr(run, "check_free_disk", lambda path: None)
     monkeypatch.setattr(run, "process_datasets", build)
-    monkeypatch.setattr(run, "publish", lambda *args: events.append("publish"))
+    monkeypatch.setattr(run, "publish", lambda *args: events.append("publish") or [])
 
     @asynccontextmanager
     async def recording_sendings(sent):
