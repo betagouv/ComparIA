@@ -91,6 +91,9 @@ export default definePreset(() => {
           ...theme.aria,
           invalid: 'invalid="true"'
         },
+        data: {
+          disabled: 'disabled="true"'
+        },
         text: getThemeText(),
         colors: getThemeColors(),
         breakpoint: {
