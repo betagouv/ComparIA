@@ -34,10 +34,9 @@
   id={field.ids.field}
   aria-labelledby={`${field.ids.legend} ${field.ids.messages}`}
   {hidden}
-  class="disabled:(text-grey)"
 >
   <!-- gap not working on fieldset -->
-  <div class={field.c.container}>
+  <div class={field.c.container} {...field.dataset}>
     <legend class={[field.c.label, { 'sr-only': tiled }]} id={field.ids.legend}>
       <span>
         {#if icon}<Icon {icon} {size} />{/if}
@@ -45,7 +44,7 @@
         {#if required}<Icon icon="i-lu-asterisk" size="xs" class={field.c.required} />{/if}
       </span>
       {#if help}
-        <span class={['text-xs', disabled ? 'text-grey-500' : 'text-grey-700']}>{help}</span>
+        <span class={field.c.hint}>{help}</span>
       {/if}
     </legend>
 

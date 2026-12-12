@@ -2,7 +2,7 @@ import type { Shortcut } from 'unocss'
 import { FORM_SIZES, SELECTOR_VARIANTS } from '../formItems'
 import { RADIO_BASE_CLASS } from './radio'
 
-export const baseFormItem = ['has-disabled:(text-grey-500)']
+export const baseFormItem = ['']
 export const baseFormIcon = [
   'inline-flex border items-center justify-center bg-white',
   'before:(content-[""] inline-block)',
@@ -19,8 +19,7 @@ export const baseSelectorItem = [
   'has-not-[:disabled]:hover:(bg-grey-100)',
   'has-[.text-grey-700]:(border-b border-b-grey-200)',
   'has-focus:(outline-2 -outline-offset-2 outline-primary)',
-  'first:rounded-t-xl last:(rounded-b-xl border-0)',
-  'has-disabled:(text-grey-500)'
+  'first:rounded-t-xl last:(rounded-b-xl border-0)'
 ]
 
 export const baseChipItem: Shortcut[] = [
@@ -37,7 +36,7 @@ export const baseChipItem: Shortcut[] = [
       // share with dropdown button variant
       'bg-white border-1 border-grey-400',
       'hover:(bg-grey-100)',
-      'has-disabled:(bg-grey-100 border-grey-300 text-grey)'
+      'has-disabled:(bg-grey-100 border-grey-300)'
     ].join(' ')
   ],
   ...FORM_SIZES.map((size): [string, string] => [
@@ -63,7 +62,8 @@ export const radioShortcuts: Shortcut[] = [
       ...baseFormIcon,
       'rounded-full',
       'before:(rounded-full)',
-      'peer-checked:before:(bg-primary border-primary)'
+      'peer-checked:before:(bg-primary border-primary)',
+      'peer-checked:peer-disabled:before:(bg-grey-400)'
     ].join(' ')
   ],
   ...FORM_SIZES.map((size): [string, string] => [

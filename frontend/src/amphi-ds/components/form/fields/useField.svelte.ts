@@ -31,6 +31,11 @@ export function useField(data: () => FieldState) {
   })
   const c = $derived(fieldClass(pick(state, ['size', 'inner'])))
 
+  const dataset = $derived({
+    'data-disabled': state.disabled || undefined,
+    'data-invalid': !!error || undefined
+  })
+
   return {
     get ids() {
       return ids
@@ -43,6 +48,9 @@ export function useField(data: () => FieldState) {
     },
     get c() {
       return c
+    },
+    get dataset() {
+      return dataset
     },
     cleanErrors
   }

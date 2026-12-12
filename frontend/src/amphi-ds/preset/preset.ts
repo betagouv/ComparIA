@@ -92,7 +92,8 @@ export default definePreset(() => {
           invalid: 'invalid="true"'
         },
         data: {
-          disabled: 'disabled="true"'
+          disabled: 'disabled="true"',
+          invalid: 'invalid="true"'
         },
         text: getThemeText(),
         colors: getThemeColors(),

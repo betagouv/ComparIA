@@ -29,7 +29,7 @@
   }))
 </script>
 
-<div {...props} id={field.ids.field} class={[field.c.container, props.class]}>
+<div {...props} id={field.ids.field} {...field.dataset} class={[field.c.container, props.class]}>
   {#if inner}
     <!-- For checkbox and radio -->
     <label class={field.c.label}>
@@ -41,7 +41,7 @@
           {#if required}<Icon icon="i-lu-asterisk" size="xs" class={field.c.required} />{/if}
         </span>
         {#if help}
-          <span class={['text-xs', disabled ? 'text-grey-500' : 'text-grey-700']}>{help}</span>
+          <span class={field.c.hint}>{help}</span>
         {/if}
       </span>
     </label>
@@ -53,7 +53,7 @@
     </label>
     {@render formItem?.(field.formItemProps, field.cleanErrors)}
     {#if help}
-      <span class={['text-xs', disabled ? 'text-grey-500' : 'text-grey-700']}>{help}</span>
+      <span class={field.c.hint}>{help}</span>
     {/if}
   {/if}
 

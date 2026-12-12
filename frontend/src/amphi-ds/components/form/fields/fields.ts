@@ -56,19 +56,19 @@ export function fieldClass(options: Pick<BaseFormFieldProps, 'size'> & { inner?:
   const classes = inner
     ? {
         container: 'items-center',
-        label: 'gap-2 inline-flex items-center',
-        elem: []
+        label: 'gap-2 inline-flex items-center'
       }
     : {
-        label: ['font-600'],
-        container: 'flex-col gap-1.5 has-disabled:text-grey'
+        container: 'flex-col gap-1.5',
+        label: ['font-600']
       }
   return {
     ...classes,
     errors: ['text-red-700 text-xs'],
     label: [classes.label],
-    required: 'text-red-700',
-    elem: [],
-    container: ['text-sm inline-flex', classes.container]
+    required:
+      'text-primary group-data-invalid/field:text-red-700 group-data-disabled/field:bg-grey',
+    hint: ['text-xs text-grey-700 group-data-disabled/field:text-grey-500'],
+    container: ['group/field text-sm inline-flex data-disabled:text-grey-800', classes.container]
   }
 }
