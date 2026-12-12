@@ -10,7 +10,7 @@ services:
         MATOMO_URL: ${MATOMO_URL:-}
       x-bake:
         tags:
-          - ${REGISTRY:?REGISTRY is required}/comparia-backend:${GIT_COMMIT}
+          - ${REGISTRY:?REGISTRY is required}/comparia-backend:${IMAGE_TAG:?IMAGE_TAG is required}
 
   frontend:
     build:
@@ -23,4 +23,4 @@ services:
         MATOMO_URL: ${MATOMO_URL:-}
       x-bake:
         tags:
-          - ${REGISTRY:?REGISTRY is required}/comparia-frontend:${GIT_COMMIT}
+          - ${REGISTRY:?REGISTRY is required}/comparia-frontend:${IMAGE_TAG:?IMAGE_TAG is required}

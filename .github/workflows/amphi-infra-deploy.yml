@@ -32,6 +32,14 @@ jobs:
           username: nologin
           password: ${{ secrets.SCW_REGISTRY_SECRET_KEY }}
 
+      - name: Name the images
+        run: |
+          # The image tag carries the channel and the run, not the commit alone:
+          # staging, prod/fr and prod/da are often at the same commit, and a tag
+          # shared by their builds is moved by each push, so the pods of one
+          # Instance end up on different builds (different asset hashes).
+          echo "IMAGE_TAG=${GITHUB_SHA}-${GITHUB_REF_NAME//\//-}-${{ github.run_number }}" >> "$GITHUB_ENV"
+
       - name: Build and push the images
         working-directory: devops/docker
         run: docker buildx bake --allow fs.read=../.. -f docker-bake.yml --push
@@ -45,5 +53,5 @@ jobs:
           version="0.2.${{ github.run_number }}-${channel}"
           helm package devops/helm/comparia \
             --version "${version}" \
-            --app-version "${{ github.sha }}"
+            --app-version "${IMAGE_TAG}"
           helm push "comparia-${version}.tgz" "oci://${REGISTRY}"
