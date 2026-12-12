@@ -1,4 +1,53 @@
-import type { BaseFormFieldProps } from '../formItems'
+import type { SvelteHTMLElements } from 'svelte/elements'
+import { split } from '../../../utils/object'
+import type { BaseFormFieldProps, FormItemSnippet } from '../formItems'
+import { baseFormFieldProps } from '../formItems'
+
+// FIELDSET
+
+export type FormFieldsetComponentProps = {
+  tiled?: boolean
+} & BaseFormFieldProps
+
+export type FormFieldsetProps = SvelteHTMLElements['fieldset'] &
+  FormFieldsetComponentProps & {
+    formItem: FormItemSnippet
+  }
+
+export const fieldsetProps = [
+  ...baseFormFieldProps,
+  'tiled'
+] as const satisfies (keyof FormFieldsetComponentProps)[]
+type FieldsetMissingKeys = Exclude<keyof FormFieldsetComponentProps, (typeof fieldsetProps)[number]>
+const _fieldsetMissingKeys: FieldsetMissingKeys extends never ? false : FieldsetMissingKeys = false
+
+export function extractFieldsetProps<T extends FormFieldsetComponentProps>(props: T) {
+  return split(props, fieldsetProps)
+}
+
+// FIELD
+
+export type FormFieldComponentProps = BaseFormFieldProps & {
+  inner?: boolean
+}
+
+export type FormFieldProps = SvelteHTMLElements['div'] &
+  FormFieldComponentProps & {
+    formItem: FormItemSnippet
+  }
+
+export const fieldProps = [
+  ...baseFormFieldProps,
+  'inner'
+] as const satisfies (keyof FormFieldComponentProps)[]
+type FieldMissingKeys = Exclude<keyof FormFieldComponentProps, (typeof fieldProps)[number]>
+const _fieldMissingKeys: FieldMissingKeys extends never ? false : FieldMissingKeys = false
+
+export function extractFieldProps<T extends FormFieldComponentProps>(props: T) {
+  return split(props, fieldProps)
+}
+
+// COMMON
 
 export const FIELD_BASE_CLASS = 'ads-field'
 

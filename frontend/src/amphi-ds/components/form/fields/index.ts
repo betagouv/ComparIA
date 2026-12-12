@@ -1,4 +1,3 @@
-export * from './field'
 export { default as Field } from './Field.svelte'
-export * from './fieldset'
+export * from './fields'
 export { default as Fieldset } from './Fieldset.svelte'
