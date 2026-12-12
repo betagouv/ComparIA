@@ -5,18 +5,14 @@ import { baseFormFieldProps } from '../formItems'
 
 // FIELDSET
 
-export type FormFieldsetComponentProps = {
-  tiled?: boolean
-} & BaseFormFieldProps
-
+export type FormFieldsetComponentProps = BaseFormFieldProps
 export type FormFieldsetProps = SvelteHTMLElements['fieldset'] &
   FormFieldsetComponentProps & {
     formItem: FormItemSnippet
   }
 
 export const fieldsetProps = [
-  ...baseFormFieldProps,
-  'tiled'
+  ...baseFormFieldProps
 ] as const satisfies (keyof FormFieldsetComponentProps)[]
 type FieldsetMissingKeys = Exclude<keyof FormFieldsetComponentProps, (typeof fieldsetProps)[number]>
 const _fieldsetMissingKeys: FieldsetMissingKeys extends never ? false : FieldsetMissingKeys = false
@@ -30,7 +26,6 @@ export function extractFieldsetProps<T extends FormFieldsetComponentProps>(props
 export type FormFieldComponentProps = BaseFormFieldProps & {
   inner?: boolean
 }
-
 export type FormFieldProps = SvelteHTMLElements['div'] &
   FormFieldComponentProps & {
     formItem: FormItemSnippet
@@ -51,8 +46,10 @@ export function extractFieldProps<T extends FormFieldComponentProps>(props: T) {
 
 export const FIELD_BASE_CLASS = 'ads-field'
 
-export function fieldClass(options: Pick<BaseFormFieldProps, 'size'> & { inner?: boolean } = {}) {
-  const { size = 'md', inner = false } = options
+export function fieldClass(
+  options: Pick<BaseFormFieldProps, 'size' | 'hideLabel'> & { inner?: boolean } = {}
+) {
+  const { size = 'md', inner = false, hideLabel = false } = options
   const classes = inner
     ? {
         container: 'items-center',
@@ -60,12 +57,12 @@ export function fieldClass(options: Pick<BaseFormFieldProps, 'size'> & { inner?:
       }
     : {
         container: 'flex-col gap-1.5',
-        label: ['font-600']
+        label: ['font-600', { 'sr-only': hideLabel }]
       }
   return {
     ...classes,
     errors: ['text-red-700 text-xs'],
-    label: [classes.label],
+    label: classes.label,
     required:
       'text-primary group-data-invalid/field:text-red-700 group-data-disabled/field:bg-grey',
     hint: ['text-xs text-grey-700 group-data-disabled/field:text-grey-500'],

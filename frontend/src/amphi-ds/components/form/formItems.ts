@@ -31,6 +31,7 @@ export type BaseFormFieldProps = {
   help?: string
   icon?: IconClass
   size?: FormSize
+  hideLabel?: boolean
   errors?: Record<string, string>
 }
 
@@ -43,6 +44,7 @@ export const baseFormFieldProps = [
   'help',
   'icon',
   'size',
+  'hideLabel',
   'errors'
 ] as const satisfies (keyof BaseFormFieldProps)[]
 type MissingKeys = Exclude<keyof BaseFormFieldProps, (typeof baseFormFieldProps)[number]>

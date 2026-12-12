@@ -18,10 +18,9 @@
     value = checked ? [...(value ?? []), option] : (value ?? []).filter((v) => v !== option)
   }
   const c = $derived(checkboxClass({ size, layout, variant }))
-  const tiled = $derived(layout !== 'form')
 </script>
 
-<Fieldset {...fieldProps} {size} {tiled}>
+<Fieldset {...fieldProps} {size}>
   {#snippet formItem(itemProps)}
     <ul class={c.container}>
       {#each options as { choice, ...option }, i (choice)}

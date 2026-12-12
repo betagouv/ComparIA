@@ -24,5 +24,13 @@
     {/if}
   {/snippet}
 
-  <CheckboxGroup bind:value {id} {options} label={selectorLabel} size="sm" layout="selector" />
+  <CheckboxGroup
+    bind:value
+    {id}
+    {options}
+    label={selectorLabel}
+    size="sm"
+    layout="selector"
+    hideLabel
+  />
 </Dropdown>

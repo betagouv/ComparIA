@@ -13,6 +13,7 @@
     errors = $bindable(),
     icon,
     size = 'md',
+    hideLabel = false,
     inner = false,
     formItem,
     ...props
@@ -25,6 +26,7 @@
     disabled,
     errors,
     size,
+    hideLabel,
     inner
   }))
 </script>

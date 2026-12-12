@@ -13,10 +13,9 @@
 
   const [fieldProps, _props] = $derived(extractFieldsetProps(props_))
   const c = $derived(radioClass({ size, layout, variant }))
-  const tiled = $derived(layout !== 'form')
 </script>
 
-<Fieldset {...fieldProps} {tiled}>
+<Fieldset {...fieldProps}>
   {#snippet formItem(itemProps)}
     <ul class={c.container}>
       {#each options as { choice, ...option }, i (choice)}

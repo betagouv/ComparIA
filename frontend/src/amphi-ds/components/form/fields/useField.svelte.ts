@@ -2,7 +2,7 @@ import { pick } from '../../../utils/object'
 import type { BaseFormFieldProps } from '../formItems'
 import { fieldClass } from './fields'
 
-type FieldState = Pick<BaseFormFieldProps, 'id' | 'required' | 'disabled' | 'errors' | 'size'> & {
+type FieldState = Omit<BaseFormFieldProps, 'label'> & {
   inner?: boolean
   kind: 'field' | 'fieldset'
 }
@@ -29,7 +29,7 @@ export function useField(data: () => FieldState) {
     'aria-invalid': error ? ('true' as const) : undefined,
     'aria-describedby': state.kind === 'field' ? `${ids.messages}` : undefined
   })
-  const c = $derived(fieldClass(pick(state, ['size', 'inner'])))
+  const c = $derived(fieldClass(pick(state, ['size', 'inner', 'hideLabel'])))
 
   const dataset = $derived({
     'data-disabled': state.disabled || undefined,

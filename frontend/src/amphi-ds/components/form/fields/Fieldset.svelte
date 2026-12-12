@@ -13,7 +13,7 @@
     errors = $bindable(),
     icon,
     size = 'md',
-    tiled = false,
+    hideLabel = false,
     formItem,
     ...props
   }: FormFieldsetProps = $props()
@@ -24,7 +24,8 @@
     required,
     disabled,
     errors,
-    size
+    size,
+    hideLabel
   }))
 </script>
 
@@ -37,7 +38,7 @@
 >
   <!-- gap not working on fieldset -->
   <div class={field.c.container} {...field.dataset}>
-    <legend class={[field.c.label, { 'sr-only': tiled }]} id={field.ids.legend}>
+    <legend class={field.c.label} id={field.ids.legend}>
       <span>
         {#if icon}<Icon {icon} {size} />{/if}
         {label}
@@ -50,12 +51,7 @@
 
     {@render formItem?.(field.formItemProps, field.cleanErrors)}
 
-    <div
-      hidden={!field.error}
-      id={field.ids.messages}
-      aria-live="polite"
-      class={[field.c.errors, { 'sr-only': tiled }]}
-    >
+    <div hidden={!field.error} id={field.ids.messages} aria-live="polite" class={field.c.errors}>
       {#if field.error}
         <p>{field.error}</p>
       {/if}
