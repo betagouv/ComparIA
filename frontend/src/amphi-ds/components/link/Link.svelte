@@ -33,6 +33,15 @@
   const iconSize_ = $derived(iconSize(size))
 </script>
 
+{#snippet content()}
+  {#if typeof text === 'string'}
+    {text}
+  {:else if typeof text === 'function'}
+    {@render text()}
+  {/if}
+  {@render children?.()}
+{/snippet}
+
 <a
   {...externalProps}
   {...props}
@@ -45,9 +54,11 @@
   ]}
 >
   {#if icon && iconPos !== 'end'}<Icon {icon} size={iconSize_} />{/if}
-  <span class={{ 'sr-only': iconOnly }}>
-    {#if text}{text}{:else}{@render children?.()}{/if}
-  </span>
+  {#if iconOnly}
+    <span class="sr-only">{@render content()}</span>
+  {:else}
+    {@render content()}
+  {/if}
   {#if icon && iconPos === 'end'}<Icon {icon} size={iconSize_} />{/if}
   {#if external && !hideExternalIcon}
     <span class="i-lu-external-link"></span>
