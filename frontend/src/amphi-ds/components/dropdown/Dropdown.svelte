@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte'
+  import { teleport } from '../../attachments/attachments'
   import { floating } from '../../attachments/floating'
   import Button from '../button/Button.svelte'
   import type { DropdownComponentProps } from './dropdown'
@@ -14,6 +15,7 @@
     placement = 'bottom-start',
     maxHeight = '100%',
     maxWidth = '100%',
+    teleport: doTeleport = false,
     buttonClass,
     onClose,
     children,
@@ -142,6 +144,7 @@
   hidden={!open}
   onkeydown={handleContentKeydown}
   onclick={handleContentClick}
+  {@attach doTeleport && teleport('teleports')}
   class={[
     'absolute z-100 h-max w-max overflow-auto',
     'max-h-[min(calc(100%)_-_var(--padding),var(--max-h))] max-w-[min(calc(100%)_-_var(--padding),var(--max-w))]',
