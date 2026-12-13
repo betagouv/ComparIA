@@ -1,5 +1,6 @@
 export { default as Button } from './button/Button.svelte'
 export { default as Dropdown } from './dropdown/Dropdown.svelte'
+export { default as DropdownNav } from './dropdown/DropdownNav.svelte'
 export { default as DropdownSelect } from './dropdown/DropdownSelect.svelte'
 export { default as DropdownSelection } from './dropdown/DropdownSelection.svelte'
 export { default as Icon } from './icon/Icon.svelte'
