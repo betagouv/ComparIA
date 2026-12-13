@@ -14,6 +14,7 @@ export type LinkComponentProps<AsButton extends boolean = false> = {
   hideExternalIcon?: boolean
   href: ExternalHref | ResolvedPathname | `#${string}`
   button?: AsButton
+  nav?: boolean
 }
 
 type LinkButtonProps<AsButton extends boolean = false> = LinkComponentProps<AsButton> &

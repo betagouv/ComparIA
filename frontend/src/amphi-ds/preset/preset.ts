@@ -89,7 +89,8 @@ export default definePreset(() => {
         ...theme,
         aria: {
           ...theme.aria,
-          invalid: 'invalid="true"'
+          invalid: 'invalid="true"',
+          current: 'current="true"'
         },
         data: {
           disabled: 'disabled="true"',

@@ -15,6 +15,7 @@
     icon,
     iconOnly,
     iconPos,
+    nav = false,
     children,
     ...props
   }: LinkProps<AsButton> = $props()
@@ -47,9 +48,7 @@
   {...props}
   href={href as ResolvedPathname}
   class={[
-    button
-      ? buttonClass({ variant, size, iconOnly })
-      : 'gap-1 inline-flex cursor-pointer items-center underline decoration-1 hover:decoration-2',
+    button ? buttonClass({ variant, size, iconOnly }) : nav ? 'ads-link-nav' : 'ads-link',
     props.class
   ]}
 >
