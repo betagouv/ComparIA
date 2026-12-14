@@ -353,6 +353,31 @@
   resolved "https://registry.yarnpkg.com/@exodus/bytes/-/bytes-1.16.0.tgz#954c9d9dd7eec15b966b2e8f2d883c04295b720c"
   integrity sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==
 
+"@fontsource/aleo@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/aleo/-/aleo-5.3.1.tgz#711f52a8813e001198f62901b1d84a43843369f3"
+  integrity sha512-eUHzQ631tGUO+eI6H42BVyelgvgyqEAAHlsOu5LD8NKYq/5knLDoZ3ao8P53lcqdS6Qfm+MRTfKDKO30BgeXlQ==
+
+"@fontsource/atkinson-hyperlegible@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/atkinson-hyperlegible/-/atkinson-hyperlegible-5.3.1.tgz#56e96fb5ad3d3a754ab086506eeac75d7d9904c0"
+  integrity sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==
+
+"@fontsource/inter@^5.3.2":
+  version "5.3.2"
+  resolved "https://registry.yarnpkg.com/@fontsource/inter/-/inter-5.3.2.tgz#eacdd92431352470eb4ffba7e762a54076a614d0"
+  integrity sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==
+
+"@fontsource/lora@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/lora/-/lora-5.3.1.tgz#40ed19887e2b3355705de655125cbc217c32f0da"
+  integrity sha512-0hXt42iaD/kCVHxBi5Txxc09vHsaAvOAaaFkVNmEYRcrccfdbYyJjBts2A6HjTuD+2MkThQM3O7UVAoIBR3nXg==
+
+"@fontsource/source-sans-3@^5.3.2":
+  version "5.3.2"
+  resolved "https://registry.yarnpkg.com/@fontsource/source-sans-3/-/source-sans-3-5.3.2.tgz#11729b282008c0f793ebc3486603c9736121f12c"
+  integrity sha512-outzgu8IAX3zQ/YI5IxjDQ1Ibg7ksY/2lsqF2IoLWcy7awDHm6SuPVJCoqpLak8RIQbWvzqJqcx0b9tY8PSQKg==
+
 "@gouvfr/dsfr@^1.15.4":
   version "1.15.4"
   resolved "https://registry.yarnpkg.com/@gouvfr/dsfr/-/dsfr-1.15.4.tgz#3b721e2e78efba2c61a227983e96e887dd7852d8"

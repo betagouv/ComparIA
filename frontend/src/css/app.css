@@ -35,6 +35,28 @@
 /* icons.css picks which DSFR icons we ship; see the note in it. */
 @import './icons.css';
 
+/* Fonts an admin can pick for the arena, see $lib/fonts.ts. Marianne comes
+   with DSFR. No italic above regular: the browser slants the regular face. */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/400-italic.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/source-sans-3/400.css';
+@import '@fontsource/source-sans-3/400-italic.css';
+@import '@fontsource/source-sans-3/500.css';
+@import '@fontsource/source-sans-3/700.css';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/400-italic.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/lora/400.css';
+@import '@fontsource/lora/400-italic.css';
+@import '@fontsource/lora/500.css';
+@import '@fontsource/lora/700.css';
+@import '@fontsource/aleo/400.css';
+@import '@fontsource/aleo/400-italic.css';
+@import '@fontsource/aleo/500.css';
+@import '@fontsource/aleo/700.css';
+
 /* DSFR italicises placeholders; the italic face is 44 KB and nothing else uses it. */
 .fr-input::placeholder,
 .fr-search-bar .fr-input::placeholder {
@@ -209,6 +231,35 @@
 
 @media (min-width: 78em) {
   /* xl */
+}
+
+body {
+  font-family: var(--instance-text-font, Marianne, arial, sans-serif);
+}
+/* DSFR names Marianne on form fields too. */
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.fr-h1,
+.fr-h2,
+.fr-h3,
+.fr-h4,
+.fr-h5,
+.fr-h6,
+.fr-display--xs,
+.fr-display--sm,
+.fr-display--md,
+.fr-display--lg,
+.fr-display--xl {
+  font-family: var(--instance-heading-font, Marianne, arial, sans-serif);
 }
 
 html,
