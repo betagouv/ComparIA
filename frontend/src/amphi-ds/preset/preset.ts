@@ -133,6 +133,19 @@ export default definePreset(() => {
     ],
     shortcuts: [
       ['icon-color', 'text-[--color-icon]'],
+      // FIXME rework
+      [
+        'focusable',
+        'focus:(outline-2 outline-offset-2 outline-primary) focus:not-focus-visible:(outline-none) focus-visible:(outline-solid)]'
+      ],
+      [
+        'focusable-has',
+        'has-focus:(outline-2 outline-offset-2 outline-primary) has-not-[:focus-visible]:has-focus:(outline-none) has-focus-visible:(outline-solid)]'
+      ],
+      [
+        'focusable-peer',
+        'peer-focus:(outline-2 outline-offset-2 outline-primary) peer-focus:peer-not-focus-visible:(outline-none) peer-focus-visible:(outline-solid)]'
+      ],
       ...link.shortcuts,
       ...button.shortcuts,
       ...checkbox.shortcuts,
