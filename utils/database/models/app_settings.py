@@ -26,6 +26,23 @@ PRIMARY_COLOR_DARK_DEFAULT = "#9898F8"
 SECONDARY_COLOR_LIGHT_DEFAULT = "#FF9575"
 SECONDARY_COLOR_DARK_DEFAULT = "#FFCC00"
 
+# Fonts shipped with the frontend, by key. Marianne is the French state's
+# font, reserved for its services: an instance starts on a neutral one.
+InstanceFont = Literal[
+    "marianne", "inter", "source_sans_3", "atkinson_hyperlegible", "lora", "aleo"
+]
+FONT_DEFAULT: InstanceFont = "inter"
+# What an email names, since a mail app has none of the files: the font if
+# the reader happens to have it, then Arial.
+FONT_STACKS: dict[InstanceFont, str] = {
+    "marianne": "Marianne, Arial, Helvetica, sans-serif",
+    "inter": "Inter, Arial, Helvetica, sans-serif",
+    "source_sans_3": "'Source Sans 3', Arial, Helvetica, sans-serif",
+    "atkinson_hyperlegible": "'Atkinson Hyperlegible', Arial, Helvetica, sans-serif",
+    "lora": "Lora, Georgia, serif",
+    "aleo": "Aleo, Georgia, serif",
+}
+
 _HEX_COLOR_LENGTH = 7
 _HOMEPAGE_URL_MAX_LENGTH = 2_048
 _MATOMO_URL_MAX_LENGTH = 2_048
@@ -207,6 +224,8 @@ class AppSettings(SQLModel, table=True):
     secondary_color_dark: str = Field(
         default=SECONDARY_COLOR_DARK_DEFAULT, max_length=7
     )
+    heading_font: Annotated[InstanceFont, Field(sa_type=String)] = FONT_DEFAULT
+    text_font: Annotated[InstanceFont, Field(sa_type=String)] = FONT_DEFAULT
     homepage_url: str | None = Field(default=None, max_length=_HOMEPAGE_URL_MAX_LENGTH)
     # Arena home wording, keyed by locale. A locale left out takes the text of
     # the closest locale written, as pick_translation does, then the built-in one.
@@ -278,6 +297,8 @@ class AppSettingsPublic(SQLModel):
     primary_color_dark: str
     secondary_color_light: str
     secondary_color_dark: str
+    heading_font: InstanceFont
+    text_font: InstanceFont
     homepage_url: str | None
     home_title: TranslatableRaw[str]
     home_prompt_placeholder: TranslatableRaw[str]
@@ -323,6 +344,8 @@ class AppSettingsPatch(SQLModel):
     primary_color_dark: str | None = None
     secondary_color_light: str | None = None
     secondary_color_dark: str | None = None
+    heading_font: InstanceFont | None = None
+    text_font: InstanceFont | None = None
     homepage_url: str | None = Field(default=None, max_length=_HOMEPAGE_URL_MAX_LENGTH)
     home_title: Translatable[HomeText] | None = None
     home_prompt_placeholder: Translatable[HomeText] | None = None
@@ -399,7 +422,13 @@ class AppSettingsPatch(SQLModel):
             raise ValueError("Leaderboard thresholds cannot be null")
         return value
 
-    @field_validator("dataset_voter_ids", "cookie_banner_enabled", mode="before")
+    @field_validator(
+        "dataset_voter_ids",
+        "cookie_banner_enabled",
+        "heading_font",
+        "text_font",
+        mode="before",
+    )
     @classmethod
     def switch_not_null(cls, value: object, info: ValidationInfo) -> object:
         if value is None:
