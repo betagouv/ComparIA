@@ -30,6 +30,8 @@ const base: AppSettingsPublic = {
   primary_color_dark: '#9898F8',
   secondary_color_light: '#FF9575',
   secondary_color_dark: '#FFCC00',
+  heading_font: 'inter',
+  text_font: 'inter',
   homepage_url: null,
   home_title: {},
   home_prompt_placeholder: {},
