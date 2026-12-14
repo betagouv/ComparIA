@@ -38,7 +38,7 @@ export const buttonShortcuts: Shortcut[] = [
         OUTLINE_DISABLED
       ],
       expandable: [
-        'bg-white border-1 border-grey-400',
+        'bg-white border-1 border-grey-400 icon-primary',
         'not-disabled:hover:(bg-grey-100)',
         'not-disabled:aria-expanded:(bg-primary-100 text-primary)',
         'after:(content-[""] size-4 inline-block i-lu-chevron-down)',

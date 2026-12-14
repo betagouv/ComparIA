@@ -49,7 +49,15 @@ export const baseChipItem: Shortcut[] = [
       positive: 'bg-teal-100 text-teal-500 border-teal-500',
       negative: 'bg-red-100 text-red-400 border-red-400'
     }[variant]
-    return [`ads-selector-item-chip-${variant}`, `has-not-[:disabled]:has-checked:(${style})`]
+    const iconColor = {
+      neutral: 'icon-primary',
+      positive: 'icon-teal',
+      negative: 'icon-red-400'
+    }[variant]
+    return [
+      `ads-selector-item-chip-${variant}`,
+      `has-not-[:disabled]:has-checked:(${style}) has-not-[:disabled]:(${iconColor})`
+    ]
   })
 ]
 
