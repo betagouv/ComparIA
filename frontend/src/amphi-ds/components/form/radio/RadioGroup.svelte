@@ -1,0 +1,42 @@
+<script lang="ts">
+  import { extractFieldsetProps, Field, Fieldset } from '../fields'
+  import { radioClass, type RadioGroupProps } from './radio'
+
+  let {
+    value = $bindable(),
+    options,
+    size = 'md',
+    layout = 'form',
+    variant = 'neutral',
+    ...props_
+  }: RadioGroupProps = $props()
+
+  const [fieldProps, _props] = $derived(extractFieldsetProps(props_))
+  const c = $derived(radioClass({ size, layout, variant }))
+</script>
+
+<Fieldset {...fieldProps}>
+  {#snippet formItem(itemProps)}
+    <ul class={c.container}>
+      {#each options as { choice, ...option }, i (choice)}
+        <li class={c.item}>
+          <Field {...itemProps} {...option} {size} inner>
+            {#snippet formItem(itemOptionProps)}
+              <input
+                {...itemOptionProps}
+                id="{itemOptionProps.id}-{i}"
+                name={itemProps.id}
+                type="radio"
+                value={choice}
+                checked={choice === value}
+                bind:group={value}
+                class="peer sr-only"
+              />
+              <span class={c.checker} aria-hidden="true"></span>
+            {/snippet}
+          </Field>
+        </li>
+      {/each}
+    </ul>
+  {/snippet}
+</Fieldset>
