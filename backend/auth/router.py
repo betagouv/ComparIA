@@ -76,6 +76,7 @@ from backend.settings.legal import get_active_legal_document
 from backend.survey.services import signup_questions_answered
 from backend.utils.logos import logo_response
 from backend.utils.user import get_ip, ip_bucket
+from utils.database.models.app_settings import InstanceFont
 from utils.database.models.auth import LegalDocument, NormalizedEmail, User
 from utils.database.models.utils import as_naive_utc
 from utils.database.settings import get_app_settings
@@ -108,6 +109,8 @@ class AuthConfig(BaseModel):
     primary_color_dark: str
     secondary_color_light: str
     secondary_color_dark: str
+    heading_font: InstanceFont
+    text_font: InstanceFont
     homepage_url: str | None
     home_title: TranslatableRaw[str]
     home_prompt_placeholder: TranslatableRaw[str]
@@ -307,6 +310,8 @@ async def get_config() -> AuthConfig:
         primary_color_dark=app_settings.primary_color_dark,
         secondary_color_light=app_settings.secondary_color_light,
         secondary_color_dark=app_settings.secondary_color_dark,
+        heading_font=app_settings.heading_font,
+        text_font=app_settings.text_font,
         homepage_url=app_settings.homepage_url,
         home_title=app_settings.home_title,
         home_prompt_placeholder=app_settings.home_prompt_placeholder,
@@ -448,6 +453,7 @@ async def email_request(body: EmailRequestBody, request: Request) -> None:
                 platform_name=app_settings.platform_name,
                 primary_color=app_settings.primary_color_light,
                 secondary_color=app_settings.secondary_color_light,
+                font=app_settings.text_font,
                 locale=body.locale or app_settings.default_locale,
             )
         except Exception:

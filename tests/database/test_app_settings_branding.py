@@ -112,6 +112,8 @@ def test_admin_settings_serialization_includes_branding_fields() -> None:
         primary_color_dark="#223344",
         secondary_color_light="#334455",
         secondary_color_dark="#445566",
+        heading_font="lora",
+        text_font="aleo",
         homepage_url="https://example.org",
     )
 
@@ -121,6 +123,8 @@ def test_admin_settings_serialization_includes_branding_fields() -> None:
     assert public.primary_color_dark == "#223344"
     assert public.secondary_color_light == "#334455"
     assert public.secondary_color_dark == "#445566"
+    assert public.heading_font == "lora"
+    assert public.text_font == "aleo"
     assert public.homepage_url == "https://example.org"
 
 
@@ -132,6 +136,8 @@ def test_public_auth_config_includes_branding_fields(
         primary_color_dark="#223344",
         secondary_color_light="#334455",
         secondary_color_dark="#445566",
+        heading_font="lora",
+        text_font="aleo",
         homepage_url="https://example.org",
     )
 
@@ -146,4 +152,20 @@ def test_public_auth_config_includes_branding_fields(
     assert config.primary_color_dark == "#223344"
     assert config.secondary_color_light == "#334455"
     assert config.secondary_color_dark == "#445566"
+    assert config.heading_font == "lora"
+    assert config.text_font == "aleo"
     assert config.homepage_url == "https://example.org"
+
+
+def test_a_new_instance_starts_on_a_neutral_font() -> None:
+    settings = AppSettings()
+
+    assert settings.heading_font == settings.text_font == "inter"
+
+
+def test_font_patch_takes_only_a_shipped_font() -> None:
+    assert AppSettingsPatch(heading_font="aleo").heading_font == "aleo"
+    with pytest.raises(ValidationError):
+        AppSettingsPatch(text_font="Comic Sans MS")
+    with pytest.raises(ValidationError, match="cannot be null"):
+        AppSettingsPatch.model_validate({"text_font": None})
