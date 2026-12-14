@@ -8,7 +8,7 @@ export const baseFormIcon = [
   'before:(content-[""] inline-block)',
   'not-hover:(border-grey-700)',
   'hover:peer-not-checked:peer-not-disabled:(border-primary bg-primary-50)',
-  'peer-focus:(outline-2 outline-offset-2 outline-primary)',
+  'focusable-peer',
   'peer-checked:peer-disabled:before:bg-grey-800',
   'peer-disabled:(bg-grey-100 border-grey-300)'
 ]
@@ -18,7 +18,7 @@ export const baseSelectorItem = [
   'p-2 bg-white',
   'has-not-[:disabled]:hover:(bg-grey-100)',
   'has-[.text-grey-700]:(border-b border-b-grey-200)',
-  'has-focus:(outline-2 -outline-offset-2 outline-primary)',
+  'focusable-has has-focus:(-outline-offset-2)',
   'first:rounded-t-xl last:(rounded-b-xl border-0)'
 ]
 
@@ -27,7 +27,7 @@ export const baseChipItem: Shortcut[] = [
     'ads-selector-item-chip',
     [
       'inline-flex gap-2',
-      'has-focus:(outline-2 outline-offset-2 outline-primary)',
+      'focusable-has',
       // shared with BUTTON_BASE_CLASS
       'rounded-full text-sm',
       'cursor-pointer select-none',

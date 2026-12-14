@@ -11,7 +11,7 @@ export const buttonShortcuts: Shortcut[] = [
       'inline-flex items-center justify-center gap-1',
       'rounded-full font-medium text-sm',
       'cursor-pointer select-none',
-      'focus-visible:(outline-2 outline-offset-2 outline-primary)',
+      'focusable',
       'disabled:(cursor-not-allowed)',
       'motion-safe:(transition-colors)'
     ].join(' ')

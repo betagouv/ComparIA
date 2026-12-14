@@ -11,7 +11,7 @@ export const textShortcuts: Shortcut[] = [
       'has-not-[:disabled]:(bg-white shadow-xs)',
       'has-disabled:(bg-grey-100)',
       'has-aria-invalid:(border-red!)',
-      'has-focus-visible:(outline-2 outline-offset-2 outline-primary)'
+      'focusable-has'
     ].join(' ')
   ]
 ]
