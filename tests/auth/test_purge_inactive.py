@@ -163,6 +163,7 @@ def purge_context(
             default_locale="fr",
             primary_color_light="#000091",
             secondary_color_light="#6A6AF4",
+            text_font="inter",
         )
 
     with patched(
