@@ -68,6 +68,7 @@ export default definePreset(() => {
           :root, .light {
             --base-color-primary: #4F4FFF;
             ${light}
+            --color-icon: inherit;
           }
           .dark { ${dark} }
           @media (prefers-color-scheme:dark) {
@@ -122,7 +123,16 @@ export default definePreset(() => {
         }
       }
     },
+    rules: [
+      [
+        /^icon-([a-z0-9-]+)$/,
+        ([, color]) => ({
+          '--color-icon': `var(--color-${color})`
+        })
+      ]
+    ],
     shortcuts: [
+      ['icon-color', 'text-[--color-icon]'],
       ...link.shortcuts,
       ...button.shortcuts,
       ...checkbox.shortcuts,
