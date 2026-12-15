@@ -11,11 +11,11 @@ FIELDS = {
     "name": {"description": "Readable endpoint name (e.g. 'OpenRouter')."},
     "api_type": {
         "title": "Api type",
-        "description": "API format (e.g. 'openrouter' or 'openai' for OpenAI-compatible APIs).",
+        "description": "API format (e.g. 'openrouter', or 'openai' for an OpenAI-compatible API such as Eden AI).",
     },
     "api_base": {
         "title": "API base URL",
-        "description": "Base URL for the API endpoint.",
+        "description": "Base URL for the API endpoint (e.g. https://api.edenai.run/v3 for Eden AI).",
     },
     "api_version": {"title": "API version", "description": "API version (optional)"},
     "api_key": {
