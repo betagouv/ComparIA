@@ -140,45 +140,57 @@ describe('ViewPrompt', () => {
     )
   })
 
-  it('fills in the question from ?prompt= without sending it, then drops it from the URL', async () => {
+  it('sends the question from ?prompt= at once, after dropping it from the URL', async () => {
     nav.page.url = new URL(
       'http://localhost/fr/?c=pix&prompt=%20Pourquoi%20le%20ciel%20est-il%20bleu%20%3F%20'
     )
-    const onPrompt = vi.fn()
-    const view = render(ViewPrompt, { ...props, onPrompt })
-    await tick()
+    const order: string[] = []
+    nav.goto.mockImplementation(async () => void order.push('goto'))
+    const onPrompt = vi.fn(async () => void order.push('send'))
+    render(ViewPrompt, { ...props, onPrompt })
+    await vi.waitFor(() => expect(onPrompt).toHaveBeenCalledOnce())
 
-    const textbox = view.getByRole('textbox')
-    expect(textbox).toHaveValue('Pourquoi le ciel est-il bleu ?')
-    expect(textbox).toHaveFocus()
-    expect(onPrompt).not.toHaveBeenCalled()
+    expect(onPrompt).toHaveBeenCalledWith(
+      expect.objectContaining({ prompt_value: 'Pourquoi le ciel est-il bleu ?' })
+    )
     expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/?c=pix', {
       replaceState: true,
       keepFocus: true
     })
-
-    await fireEvent.click(view.getByRole('button', { name: 'Envoyer' }))
-    expect(onPrompt).toHaveBeenCalledWith(
-      expect.objectContaining({ prompt_value: 'Pourquoi le ciel est-il bleu ?' })
-    )
+    expect(order).toEqual(['goto', 'send'])
   })
 
-  it('drops ?prompt= and ?vs= from the URL in a single step', () => {
-    nav.page.url = new URL('http://localhost/fr/?vs=unknown-model&prompt=Bonjour')
-    const view = render(ViewPrompt, props)
+  it('keeps the question in the box when it was not sent', async () => {
+    nav.page.url = new URL('http://localhost/fr/?prompt=Bonjour')
+    // The visitor closes the terms without accepting: nothing is sent
+    const onPrompt = vi.fn(async () => {})
+    const view = render(ViewPrompt, { ...props, onPrompt })
+    await vi.waitFor(() => expect(onPrompt).toHaveBeenCalledOnce())
+    await view.rerender({ ...props, onPrompt, loading: false })
 
     expect(view.getByRole('textbox')).toHaveValue('Bonjour')
+  })
+
+  it('drops ?prompt= and ?vs= from the URL in a single step', async () => {
+    nav.page.url = new URL('http://localhost/fr/?vs=unknown-model&prompt=Bonjour')
+    const onPrompt = vi.fn()
+    render(ViewPrompt, { ...props, onPrompt })
+    await vi.waitFor(() => expect(onPrompt).toHaveBeenCalledOnce())
+
     expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/', {
       replaceState: true,
       keepFocus: true
     })
   })
 
-  it('leaves the question empty when ?prompt= is blank', () => {
+  it('leaves the question empty and sends nothing when ?prompt= is blank', async () => {
     nav.page.url = new URL('http://localhost/fr/?prompt=%20%20')
-    const view = render(ViewPrompt, props)
+    const onPrompt = vi.fn()
+    const view = render(ViewPrompt, { ...props, onPrompt })
+    await tick()
 
     expect(view.getByRole('textbox')).toHaveValue('')
+    expect(onPrompt).not.toHaveBeenCalled()
     expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/', {
       replaceState: true,
       keepFocus: true
