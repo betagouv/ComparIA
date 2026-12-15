@@ -313,6 +313,7 @@ def test_the_form_schema_holds_the_criteria() -> None:
     assert list(schema["properties"]) == [
         "enabled",
         "required",
+        "api_base",
         "model",
         "api_key",
         "description",
@@ -357,7 +358,13 @@ def test_other_changes_leave_the_rejected_flag(
     assert client.deleted == []
 
 
-def serve_models(monkeypatch: pytest.MonkeyPatch, handler) -> None:
+def serve_models(
+    monkeypatch: pytest.MonkeyPatch, handler, api_base: str | None = None
+) -> None:
+    async def get_prompt_check():
+        return PromptCheck(id=1, api_base=api_base)
+
+    monkeypatch.setattr(pc_admin_module, "get_prompt_check", get_prompt_check)
     client = httpx.AsyncClient
     monkeypatch.setattr(
         checks.httpx,
@@ -390,6 +397,23 @@ def test_the_model_list_comes_from_openrouter(monkeypatch: pytest.MonkeyPatch) -
         ("perplexity/pplx-decider-v1.2", "Decider V1.2"),
         ("liquid/d1-ultra", "liquid/d1-ultra"),
     ]
+
+
+def test_the_model_list_comes_from_the_saved_api_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url)
+        return httpx.Response(200, json={"data": [{"id": "~gpt-sol-latest"}]})
+
+    serve_models(monkeypatch, handler, api_base="https://api.edenai.run/v3")
+
+    models = asyncio.run(pc_admin_module.read_prompt_check_models())
+
+    assert str(asked[0]) == "https://api.edenai.run/v3/models"
+    assert [m.id for m in models] == ["~gpt-sol-latest"]
 
 
 def test_the_model_list_is_empty_when_openrouter_is_down(
