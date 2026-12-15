@@ -415,7 +415,11 @@ export interface CookieBanner {
 }
 export interface DatasetCheckPublic {
   /**
-   * A decision model from OpenRouter. Empty, no conversation is analysed or published.
+   * An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. With the key left empty too, the analysis uses the message check's address and key.
+   */
+  api_base?: string | null;
+  /**
+   * A model from the provider at the API address. Empty, no conversation is analysed or published.
    */
   model?: string;
   has_api_key: boolean;
@@ -464,11 +468,15 @@ export interface DatasetCheckTryResult {
 }
 export interface DatasetCheckUpsert {
   /**
-   * A decision model from OpenRouter. Empty, no conversation is analysed or published.
+   * An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. With the key left empty too, the analysis uses the message check's address and key.
+   */
+  api_base?: string | null;
+  /**
+   * A model from the provider at the API address. Empty, no conversation is analysed or published.
    */
   model?: string;
   /**
-   * Left empty, the analysis uses the message check's key, then OPENROUTER_API_KEY.
+   * The key for the API address. With the address left empty too, the analysis uses the message check's address and key.
    */
   api_key?: string | null;
   /**
@@ -621,11 +629,11 @@ export interface LLMEndpoint {
    */
   name: string;
   /**
-   * API format (e.g. 'openrouter' or 'openai' for OpenAI-compatible APIs).
+   * API format (e.g. 'openrouter', or 'openai' for an OpenAI-compatible API such as Eden AI).
    */
   api_type: string;
   /**
-   * Base URL for the API endpoint.
+   * Base URL for the API endpoint (e.g. https://api.edenai.run/v3 for Eden AI).
    */
   api_base?: string | null;
   /**
@@ -652,11 +660,11 @@ export interface LLMEndpointPublic {
    */
   name: string;
   /**
-   * API format (e.g. 'openrouter' or 'openai' for OpenAI-compatible APIs).
+   * API format (e.g. 'openrouter', or 'openai' for an OpenAI-compatible API such as Eden AI).
    */
   api_type: string;
   /**
-   * Base URL for the API endpoint.
+   * Base URL for the API endpoint (e.g. https://api.edenai.run/v3 for Eden AI).
    */
   api_base?: string | null;
   /**
@@ -768,11 +776,15 @@ export interface LegalStatus {
 export interface PromptCheckStatus {
   enabled?: boolean;
   /**
-   * When the check cannot answer (timeout, OpenRouter busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several OpenRouter failures in a row, messages go through unchecked a minute at a time.
+   * When the check cannot answer (timeout, provider busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several provider failures in a row, messages go through unchecked a minute at a time.
    */
   required?: boolean;
   /**
-   * A decision model from OpenRouter.
+   * An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. Left empty, the check uses OpenRouter.
+   */
+  api_base?: string | null;
+  /**
+   * A model from the provider at the API address.
    */
   model?: string;
   has_api_key: boolean;
@@ -821,15 +833,19 @@ export interface PromptCheckCriterion {
 export interface PromptCheckUpsert {
   enabled?: boolean;
   /**
-   * When the check cannot answer (timeout, OpenRouter busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several OpenRouter failures in a row, messages go through unchecked a minute at a time.
+   * When the check cannot answer (timeout, provider busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several provider failures in a row, messages go through unchecked a minute at a time.
    */
   required?: boolean;
   /**
-   * A decision model from OpenRouter.
+   * An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. Left empty, the check uses OpenRouter.
+   */
+  api_base?: string | null;
+  /**
+   * A model from the provider at the API address.
    */
   model?: string;
   /**
-   * Left empty, the check uses OPENROUTER_API_KEY.
+   * The key for the API address. Left empty on OpenRouter, the check uses OPENROUTER_API_KEY.
    */
   api_key?: string | null;
   /**
