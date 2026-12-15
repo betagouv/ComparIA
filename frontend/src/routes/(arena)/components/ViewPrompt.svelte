@@ -89,7 +89,8 @@
     params.delete('prompt')
     const qs = params.toString()
     const path = withoutInstancePath(page.url.pathname)
-    goto(qs ? resolve(`${path}?${qs}`) : resolve(path), { replaceState: true })
+    // keepFocus: a navigation moves focus back to the page, out of the question.
+    goto(qs ? resolve(`${path}?${qs}`) : resolve(path), { replaceState: true, keepFocus: true })
   })
 
   function preselectModels(vsParam: string) {

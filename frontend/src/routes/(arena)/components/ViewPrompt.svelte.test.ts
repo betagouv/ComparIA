@@ -152,7 +152,10 @@ describe('ViewPrompt', () => {
     expect(textbox).toHaveValue('Pourquoi le ciel est-il bleu ?')
     expect(textbox).toHaveFocus()
     expect(onPrompt).not.toHaveBeenCalled()
-    expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/?c=pix', { replaceState: true })
+    expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/?c=pix', {
+      replaceState: true,
+      keepFocus: true
+    })
 
     await fireEvent.click(view.getByRole('button', { name: 'Envoyer' }))
     expect(onPrompt).toHaveBeenCalledWith(
@@ -165,7 +168,10 @@ describe('ViewPrompt', () => {
     const view = render(ViewPrompt, props)
 
     expect(view.getByRole('textbox')).toHaveValue('Bonjour')
-    expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/', { replaceState: true })
+    expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/', {
+      replaceState: true,
+      keepFocus: true
+    })
   })
 
   it('leaves the question empty when ?prompt= is blank', () => {
@@ -173,7 +179,10 @@ describe('ViewPrompt', () => {
     const view = render(ViewPrompt, props)
 
     expect(view.getByRole('textbox')).toHaveValue('')
-    expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/', { replaceState: true })
+    expect(nav.goto).toHaveBeenCalledExactlyOnceWith('/fr/', {
+      replaceState: true,
+      keepFocus: true
+    })
   })
 
   it('leaves the URL alone when it carries neither ?prompt= nor ?vs=', () => {
