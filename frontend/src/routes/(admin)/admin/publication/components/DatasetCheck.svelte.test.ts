@@ -27,21 +27,30 @@ vi.mock('$lib/helpers/useToast.svelte', () => ({
 const schema = {
   type: 'object',
   properties: {
+    api_base: {
+      type: 'string',
+      optional: true,
+      default: null,
+      title: 'API address',
+      description:
+        "An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. With the key left empty too, the analysis uses the message check's address and key."
+    },
     model: {
       type: 'string',
       maxLength: 100,
       default: '',
       title: 'Decision model',
       description:
-        'A decision model from OpenRouter. Empty, no conversation is analysed or published.',
+        'A model from the provider at the API address. Empty, no conversation is analysed or published.',
       optional: true
     },
     api_key: {
       type: 'string',
       optional: true,
       default: null,
-      title: 'OpenRouter API key',
-      description: "Left empty, the analysis uses the message check's key, then OPENROUTER_API_KEY."
+      title: 'API key',
+      description:
+        "The key for the API address. With the address left empty too, the analysis uses the message check's address and key."
     },
     description: {
       type: 'string',

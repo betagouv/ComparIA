@@ -30,7 +30,15 @@ const schema = {
       default: true,
       title: 'Vérification obligatoire',
       description:
-        "Quand la vérification ne répond pas (délai dépassé, OpenRouter saturé, clé refusée), le message est refusé. Désactivée, il passe sans être vérifié. Dans les deux cas, après plusieurs échecs d'OpenRouter d'affilée, les messages passent sans vérification une minute à la fois."
+        "Quand la vérification ne répond pas (délai dépassé, fournisseur saturé, clé refusée), le message est refusé. Désactivée, il passe sans être vérifié. Dans les deux cas, après plusieurs échecs du fournisseur d'affilée, les messages passent sans vérification une minute à la fois."
+    },
+    api_base: {
+      type: 'string',
+      optional: true,
+      default: null,
+      title: "Adresse de l'API",
+      description:
+        'Une API compatible OpenAI, par exemple https://api.edenai.run/v3 pour Eden AI. Laissée vide, la vérification utilise OpenRouter.'
     },
     model: {
       type: 'string',
@@ -38,14 +46,15 @@ const schema = {
       maxLength: 100,
       default: 'perplexity/pplx-decider-v1.2-20261016',
       title: 'Modèle de décision',
-      description: "Un modèle de décision d'OpenRouter."
+      description: "Un modèle du fournisseur à l'adresse de l'API."
     },
     api_key: {
       type: 'string',
       optional: true,
       default: null,
-      title: 'Clé API OpenRouter',
-      description: 'Laissée vide, la vérification utilise OPENROUTER_API_KEY.'
+      title: 'Clé API',
+      description:
+        "La clé de l'adresse de l'API. Laissée vide sur OpenRouter, la vérification utilise OPENROUTER_API_KEY."
     },
     description: {
       type: 'string',
@@ -242,7 +251,7 @@ describe('admin prompt check page', () => {
     const { getByText, container } = renderPage(check())
 
     expect(getByText('Modèle de décision')).toBeInTheDocument()
-    expect(getByText('Clé API OpenRouter')).toBeInTheDocument()
+    expect(getByText('Clé API')).toBeInTheDocument()
     expect(getByText("Description de l'instance")).toBeInTheDocument()
     expect(container.querySelector<HTMLInputElement>('#model')?.value).toBe(
       'perplexity/pplx-decider-v1.2-20261016'
@@ -267,6 +276,7 @@ describe('admin prompt check page', () => {
     )
     const body = await sentBody()
     expect(Object.keys(body).sort()).toEqual([
+      'api_base',
       'api_key',
       'conversations_per_ip_per_hour',
       'conversations_same_models_per_ip_per_hour',
@@ -467,7 +477,7 @@ describe('admin prompt check page', () => {
       check({ healthy: false, out_of_credits: true, consecutive_failures: 0 })
     )
 
-    expect(getByText("OpenRouter n'a plus de crédits pour cette clé")).toBeInTheDocument()
+    expect(getByText("Le fournisseur n'a plus de crédits pour cette clé")).toBeInTheDocument()
     expect(queryByText('La vérification ne répond plus')).not.toBeInTheDocument()
   })
 
@@ -497,7 +507,7 @@ describe('admin prompt check page', () => {
       check({ healthy: false, key_rejected: true, consecutive_failures: 0 })
     )
 
-    expect(getByText('OpenRouter refuse la clé')).toBeInTheDocument()
+    expect(getByText('Le fournisseur refuse la clé')).toBeInTheDocument()
     expect(queryByText('La vérification ne répond plus')).not.toBeInTheDocument()
   })
 
