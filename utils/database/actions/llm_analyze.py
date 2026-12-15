@@ -24,17 +24,17 @@ from sqlalchemy import and_, func, or_
 from sqlmodel import col
 
 from backend.arena.checks import (
-    KEY_REJECTED_STATUS,
     NO_CREDITS_STATUS,
     CallLimits,
     ask,
     ask_model,
     chunks,
     highest,
+    key_rejected,
     texts_to_score,
 )
 from backend.utils.locale import LocalesSettings, get_locales_settings
-from utils.database.dataset_checks import dataset_check_api_key, get_dataset_check
+from utils.database.dataset_checks import dataset_check_api, get_dataset_check
 from utils.database.encrypted import UnreadableRow, UnreadableSecret
 from utils.database.models.comparison import (
     Comparison,
@@ -176,7 +176,7 @@ class AnalysisNotConfigured(Exception):
 
 
 class AnalysisStopped(Exception):
-    """OpenRouter refused the key or is out of credits: every comparison
+    """The provider refused the key or is out of credits: every comparison
     would fail the same way, so the run stops instead."""
 
 
@@ -273,6 +273,8 @@ class Analysis(NamedTuple):
     language_threshold: float
     languages: list[str]
     api_key: str
+    # None for OpenRouter.
+    api_base: str | None = None
 
     @property
     def exclusion(self) -> dict[str, dict]:
@@ -318,6 +320,7 @@ async def score_comparison(
         analysis.description,
         everything,
         analysis.api_key,
+        analysis.api_base,
         limits,
     )
     spelled = (
@@ -327,6 +330,7 @@ async def score_comparison(
             analysis.description,
             exclusion,
             analysis.api_key,
+            analysis.api_base,
             limits._replace(deadline=max(limits.deadline - (clock() - started), 0)),
         )
         if extra and exclusion
@@ -380,23 +384,24 @@ async def get_analysis() -> Analysis:
             "No decision model set for the dataset check. Pick one on the "
             "publication page."
         )
-    api_key = await dataset_check_api_key(check)
+    api_base, api_key = await dataset_check_api(check)
     if isinstance(api_key, UnreadableSecret):
         raise SecretUnreadableError(
             UnreadableRow(DatasetCheck.__tablename__, 1, "api_key").message()
         )
     if not api_key:
         raise AnalysisNotConfigured(
-            "No OpenRouter key for the dataset check: none on the publication "
-            "page, on the prompt check or in OPENROUTER_API_KEY."
+            "No API key for the dataset check: none on the publication page, "
+            "on the prompt check or, on OpenRouter, in OPENROUTER_API_KEY."
         )
-    return analysis_for(check, api_key, await get_locales_settings())
+    return analysis_for(check, api_key, await get_locales_settings(), api_base)
 
 
 def analysis_for(
     check: DatasetCheck,
     api_key: str,
     locales: LocalesSettings,
+    api_base: str | None = None,
 ) -> Analysis:
     return Analysis(
         model=check.model,
@@ -406,6 +411,7 @@ def analysis_for(
         language_threshold=check.language_threshold,
         languages=language_codes(locales),
         api_key=api_key,
+        api_base=api_base,
     )
 
 
@@ -421,12 +427,12 @@ async def update_comparison(
         await session.commit()
 
 
-def stopping_status(exc: Exception) -> int | None:
+def stopping_status(exc: Exception, api_base: str | None) -> int | None:
     """The HTTP status of a refused key or of no credits, if `exc` is one."""
     if not isinstance(exc, httpx.HTTPStatusError):
         return None
     code = exc.response.status_code
-    return code if code in KEY_REJECTED_STATUS or code == NO_CREDITS_STATUS else None
+    return code if key_rejected(code, api_base) or code == NO_CREDITS_STATUS else None
 
 
 class Analyzer:
@@ -445,9 +451,9 @@ class Analyzer:
                 scores = await score_comparison(text, self.analysis)
                 break
             except Exception as exc:
-                if status := stopping_status(exc):
+                if status := stopping_status(exc, self.analysis.api_base):
                     raise AnalysisStopped(
-                        f"OpenRouter answered {status}: the key is refused or out "
+                        f"The provider answered {status}: the key is refused or out "
                         "of credits. Fix it and run again."
                     ) from exc
                 if isinstance(exc, TooLong) or attempt == MAX_RETRIES:
