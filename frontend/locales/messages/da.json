@@ -367,7 +367,7 @@
                 "warn": "Advarsel"
             },
             "apiKey": {
-                "removed": "Nøglen er fjernet. Kontrollen bruger nu OPENROUTER_API_KEY."
+                "removed": "Nøglen er fjernet. Kontrollen bruger nu nøglen fra miljøet."
             },
             "bench": {
                 "caption": "Score, tærskel og resultat pr. kriterium",
@@ -387,7 +387,7 @@
                 "empty": "Skriv en besked, før du starter testen.",
                 "errors": {
                     "call_failed": "Kaldet til modellen mislykkedes: {error}",
-                    "no_api_key": "Der er ikke konfigureret nogen OpenRouter API-nøgle: kontrollen kan ikke køre.",
+                    "no_api_key": "Der er ikke konfigureret nogen API-nøgle: kontrollen kan ikke køre.",
                     "no_model": "Der er ikke valgt nogen beslutningsmodel: kontrollen kan ikke køre."
                 },
                 "ignored": "Ikke overvåget",
@@ -415,15 +415,15 @@
                 "failures": "{count} fejl i træk",
                 "unhealthy": "Tjekket svarer ikke længere",
                 "unhealthyHint": "Kald til beslutningsmodellen fejler. Beskeder afvises, så længe den ikke svarer, og efter nogle flere fejl går de igennem uden tjek et minut ad gangen. Kontrollér serverloggene.",
-                "keyRejected": "OpenRouter afviser nøglen",
-                "keyRejectedHint": "Alle beskeder afvises, indtil nøglen er rettet. Indsæt en gyldig OpenRouter-nøgle nedenfor.",
+                "keyRejected": "Udbyderen afviser nøglen",
+                "keyRejectedHint": "Alle beskeder afvises, indtil nøglen er rettet. Indsæt en gyldig nøgle nedenfor.",
                 "unhealthyHintOptional": "Kald til beslutningsmodellen fejler. Kontrollen er ikke obligatorisk, så beskeder går igennem uden tjek, så længe den ikke svarer. Kontrollér serverloggene.",
-                "keyRejectedHintOptional": "Kontrollen er ikke obligatorisk, så beskeder går igennem uden tjek, indtil nøglen er rettet. Indsæt en gyldig OpenRouter-nøgle nedenfor.",
-                "noCredits": "OpenRouter har ikke flere kreditter til denne nøgle",
-                "noCreditsHint": "Alle beskeder afvises, indtil kontoen eller nøglens grænse er fyldt op. Tilføj kreditter på OpenRouter, eller indsæt en anden nøgle nedenfor.",
-                "noCreditsHintOptional": "Kontrollen er ikke obligatorisk, så beskeder går igennem uden tjek, indtil kontoen eller nøglens grænse er fyldt op. Tilføj kreditter på OpenRouter, eller indsæt en anden nøgle nedenfor.",
+                "keyRejectedHintOptional": "Kontrollen er ikke obligatorisk, så beskeder går igennem uden tjek, indtil nøglen er rettet. Indsæt en gyldig nøgle nedenfor.",
+                "noCredits": "Udbyderen har ikke flere kreditter til denne nøgle",
+                "noCreditsHint": "Alle beskeder afvises, indtil kontoen eller nøglens grænse er fyldt op. Tilføj kreditter hos udbyderen, eller indsæt en anden nøgle nedenfor.",
+                "noCreditsHintOptional": "Kontrollen er ikke obligatorisk, så beskeder går igennem uden tjek, indtil kontoen eller nøglens grænse er fyldt op. Tilføj kreditter hos udbyderen, eller indsæt en anden nøgle nedenfor.",
                 "noKey": "Ingen API-nøgle",
-                "noKeyHint": "Der er ikke gemt nogen nøgle her, og OPENROUTER_API_KEY er ikke sat: kontrollen kører ikke, og beskeder går igennem uden kontrol, også når den er obligatorisk. Indsæt en OpenRouter-nøgle nedenfor.",
+                "noKeyHint": "Der er ikke gemt nogen nøgle her, og på OpenRouter er OPENROUTER_API_KEY ikke sat: kontrollen kører ikke, og beskeder går igennem uden kontrol, også når den er obligatorisk. Indsæt en nøgle nedenfor.",
                 "noModel": "Ingen beslutningsmodel",
                 "noModelHint": "Vælg en beslutningsmodel nedenfor: indtil der er en, kører kontrollen ikke, og beskeder går igennem uden kontrol, også når den er obligatorisk."
             },
@@ -582,8 +582,8 @@
                 "formTitle": "Indstillinger for analysen",
                 "noModel": "Ingen beslutningsmodel",
                 "noModelHint": "Intet analyseres, så ingen nye samtaler offentliggøres. Vælg en model nedenfor.",
-                "noKey": "Ingen OpenRouter-nøgle",
-                "noKeyHint": "Hverken her, på beskedtjekket eller i OPENROUTER_API_KEY: analysen kan ikke køre.",
+                "noKey": "Ingen API-nøgle",
+                "noKeyHint": "Hverken her, på beskedtjekket eller i miljøet: analysen kan ikke køre.",
                 "criteriaEmpty": "Ingen kriterier: kun emner og sprog analyseres.",
                 "reasons": {
                     "pii": "Personoplysninger",
@@ -1234,7 +1234,7 @@
                 "label": "Hemmelig API-nøgle"
             },
             "api_type": {
-                "help": "API-format (f.eks. 'openrouter' eller 'openai' for OpenAI-kompatible API'er).",
+                "help": "API-format (f.eks. 'openrouter', eller 'openai' for et OpenAI-kompatibelt API som Eden AI).",
                 "label": "API-type"
             },
             "api_version": {
@@ -1407,9 +1407,13 @@
             }
         },
         "prompt_check_upsert": {
+            "api_base": {
+                "help": "Et OpenAI-kompatibelt API, f.eks. https://api.edenai.run/v3 for Eden AI. Tom bruger kontrollen OpenRouter.",
+                "label": "API-adresse"
+            },
             "api_key": {
-                "help": "Efterlades den tom, bruger kontrollen OPENROUTER_API_KEY.",
-                "label": "OpenRouter API-nøgle"
+                "help": "Nøglen til API-adressen. Tom på OpenRouter bruger kontrollen OPENROUTER_API_KEY.",
+                "label": "API-nøgle"
             },
             "criteria": {
                 "label": "Kriterier"
@@ -1422,7 +1426,7 @@
                 "label": "Kontrol af beskeder"
             },
             "model": {
-                "help": "En beslutningsmodel fra OpenRouter.",
+                "help": "En model fra udbyderen på API-adressen.",
                 "label": "Beslutningsmodel"
             },
             "PromptCheckCriterion": {
@@ -1454,7 +1458,7 @@
                 }
             },
             "required": {
-                "help": "Når kontrollen ikke kan svare (tidsgrænse overskredet, OpenRouter overbelastet, nøgle afvist), afvises beskeden. Slået fra går den igennem uden kontrol. Under alle omstændigheder går beskeder igennem uden kontrol et minut ad gangen efter flere OpenRouter-fejl i træk.",
+                "help": "Når kontrollen ikke kan svare (tidsgrænse overskredet, udbyderen overbelastet, nøgle afvist), afvises beskeden. Slået fra går den igennem uden kontrol. Under alle omstændigheder går beskeder igennem uden kontrol et minut ad gangen efter flere fejl hos udbyderen i træk.",
                 "label": "Obligatorisk kontrol"
             },
             "conversations_per_ip_per_hour": {
@@ -1467,9 +1471,13 @@
             }
         },
         "dataset_check_upsert": {
+            "api_base": {
+                "help": "Et OpenAI-kompatibelt API, f.eks. https://api.edenai.run/v3 for Eden AI. Er nøglen også tom, bruger analysen beskedtjekkets adresse og nøgle.",
+                "label": "API-adresse"
+            },
             "api_key": {
-                "help": "Tom bruger analysen beskedtjekkets nøgle og derefter OPENROUTER_API_KEY.",
-                "label": "OpenRouter API-nøgle"
+                "help": "Nøglen til API-adressen. Er adressen også tom, bruger analysen beskedtjekkets adresse og nøgle.",
+                "label": "API-nøgle"
             },
             "category_threshold": {
                 "help": "Et emne tildeles fra denne score. Ingen nået: « Other ».",
@@ -1514,7 +1522,7 @@
                 "label": "Tærskel for sprog"
             },
             "model": {
-                "help": "En beslutningsmodel fra OpenRouter. Tom analyseres og offentliggøres ingen samtaler.",
+                "help": "En model fra udbyderen på API-adressen. Tom analyseres og offentliggøres ingen samtaler.",
                 "label": "Beslutningsmodel"
             }
         }
