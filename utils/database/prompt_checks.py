@@ -6,6 +6,7 @@ from typing import NamedTuple
 from sqlmodel import col, func, select
 
 from backend.config import settings
+from utils.database.encrypted import UnreadableSecret
 from utils.database.models.prompt_check import (
     DEFAULT_CRITERIA,
     PromptCheck,
@@ -59,6 +60,16 @@ def conversation_caps(check: PromptCheck) -> ConversationCaps:
             else same_models
         ),
     )
+
+
+def decision_api_key(
+    stored: str | UnreadableSecret | None, api_base: str | None
+) -> str | UnreadableSecret | None:
+    """The stored key, else OPENROUTER_API_KEY on OpenRouter only: the
+    environment's key is never sent to another provider."""
+    if stored:
+        return stored
+    return None if api_base else settings.OPENROUTER_API_KEY or None
 
 
 @redis_cache(REDIS_PROMPT_CHECK_KEY)

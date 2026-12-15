@@ -23,6 +23,7 @@ from utils.database.models.prompt_check import (
 )
 from utils.database.prompt_checks import (
     UNHEALTHY_AFTER_FAILURES,
+    decision_api_key,
     get_consecutive_failures,
     get_prompt_check,
     get_prompt_check_stats,
@@ -46,6 +47,7 @@ def _to_prompt_check_status(row: PromptCheck) -> PromptCheckStatus:
         enabled=row.enabled,
         has_api_key=bool(row.api_key),
         required=row.required,
+        api_base=row.api_base,
         model=row.model,
         description=row.description,
         criteria=row.criteria,
@@ -58,7 +60,7 @@ def _to_prompt_check_status(row: PromptCheck) -> PromptCheckStatus:
         consecutive_failures=failures,
         key_rejected=key_rejected,
         out_of_credits=out_of_credits,
-        no_api_key=not (row.api_key or settings.OPENROUTER_API_KEY),
+        no_api_key=not decision_api_key(row.api_key, row.api_base),
         no_model=not row.model,
         healthy=(
             failures < UNHEALTHY_AFTER_FAILURES
@@ -100,7 +102,8 @@ async def put_prompt_check(
 
 @router.delete("/api-key", response_model=PromptCheckStatus)
 async def delete_prompt_check_api_key(current_user: RequiredAdmin) -> PromptCheckStatus:
-    """Forget the stored key, so the check falls back to OPENROUTER_API_KEY."""
+    """Forget the stored key, so the check falls back, on OpenRouter only, to
+    OPENROUTER_API_KEY."""
     row = await update_prompt_check({"api_key": None}, updated_by=current_user.id)
     return _to_prompt_check_status(row)
 
@@ -143,6 +146,7 @@ async def try_prompt_check(body: PromptCheckTryBody) -> PromptCheckTryResult:
     stored = await get_prompt_check()
     check = PromptCheck(
         id=stored.id,
+        api_base=stored.api_base,
         model=body.model or stored.model,
         description=(
             stored.description if body.description is None else body.description
@@ -156,7 +160,7 @@ async def try_prompt_check(body: PromptCheckTryBody) -> PromptCheckTryResult:
 
     # A dry run ignores the on/off switch on purpose: trying a rule before
     # switching the check on is the main reason this exists.
-    api_key = stored.api_key or settings.OPENROUTER_API_KEY
+    api_key = decision_api_key(stored.api_key, stored.api_base)
     missing = (
         NO_MODEL_MESSAGE
         if not check.model
@@ -207,7 +211,13 @@ class PromptCheckModel(BaseModel):
 
 @router.get("/models", response_model=list[PromptCheckModel])
 async def read_prompt_check_models() -> list[PromptCheckModel]:
-    return [PromptCheckModel(**model) for model in await list_decision_models()]
+    """The models at the saved API address, so a new address lists its own
+    once saved."""
+    check = await get_prompt_check()
+    return [
+        PromptCheckModel(**model)
+        for model in await list_decision_models(check.api_base)
+    ]
 
 
 class PromptCheckStats(BaseModel):
