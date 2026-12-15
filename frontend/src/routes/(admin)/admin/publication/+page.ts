@@ -23,7 +23,7 @@ export const load: PageLoad = async ({ depends, fetch }) => {
       api.request<JSONSchema>('/admin/dataset-check/schema', { fetch }),
       // The list only helps typing: the field takes any id.
       api
-        .request<PromptCheckModel[]>('/admin/prompt-check/models', { fetch })
+        .request<PromptCheckModel[]>('/admin/dataset-check/models', { fetch })
         .catch(() => [] as PromptCheckModel[])
     ])
 
