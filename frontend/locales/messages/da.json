@@ -41,6 +41,8 @@
         "returnHome": "Tilbage til startsiden",
         "scrollLeft": "Rul til venstre",
         "scrollRight": "Rul til højre",
+        "scrollToBottom": "Rul til bunden",
+        "scrollToTop": "Rul til toppen",
         "searchModel": "Søg efter en model",
         "seeMore": "Se mere",
         "selectLanguage": "Vælg sprog"
@@ -120,6 +122,29 @@
                 "modesTitle": "Tilstande",
                 "empty": "Ingen samtaler i denne periode.",
                 "unvoted": "Uden stemme: {count} beskeder ({share})"
+            },
+            "reservation": {
+                "any": "Reserveret eller ej",
+                "badge": "Reserveret",
+                "cancel": "Annuller",
+                "column": "Reservation",
+                "label": "Reservation",
+                "notReserved": "Ikke reserveret",
+                "reserve": "Reserver",
+                "reserved": "Reserveret til en partner",
+                "reserveLabel": "Reserver til en partner: {prompt}",
+                "unreserve": "Fjern reservation",
+                "unreserveConfirm": "Fjern reservation",
+                "unreserveLabel": "Fjern reservation: {prompt}",
+                "unreserveTitle": "Sætte denne samtale tilbage i det åbne datasæt?",
+                "unreserveWarning": "Partneren har den allerede. Offentliggøres den, ødelægger det deres evaluering."
+            },
+            "reserveBlocks": {
+                "analysis_failed": "Analysen fejlede",
+                "cohort": "Kohorte",
+                "pii": "Personoplysninger",
+                "published": "Allerede offentliggjort",
+                "publishing": "En publikation er i gang"
             },
             "conversations": {
                 "caption": "Samtaler",
@@ -333,6 +358,25 @@
             }
         },
         "llms": {
+            "health": {
+                "button": "Test modellernes tilstand",
+                "column": "Tilstand",
+                "errors": {
+                    "emptyResponse": "Tomt svar",
+                    "keyRejected": "Nøgle afvist",
+                    "modelNotFound": "Model ikke fundet",
+                    "noCredits": "Ingen kreditter tilbage",
+                    "notConfigured": "Nøgle mangler",
+                    "providerError": "Fejl hos udbyderen",
+                    "rateLimited": "For mange forespørgsler",
+                    "requestFailed": "Testen fejlede",
+                    "timeout": "Tiden løb ud"
+                },
+                "healthy": "{latency} ms",
+                "progress": "Tester: {done} af {total}",
+                "summaryFailed": "Intet svar: {failed} af {total}",
+                "summaryHealthy": "Alle modeller svarer"
+            },
             "subTitle": "LLM'er, labs, licenser og endepoints.",
             "title": "LLM-datakonfiguration"
         },
@@ -496,7 +540,10 @@
             "datasetNormalHelp": "Alt, analysen har valideret.",
             "datasetRaw": "Rå",
             "datasetRawHelp": "Alle samtaler, også dem, der er sat til side. Må ikke offentliggøres åbent.",
+            "datasetReserved": "Reserveret",
+            "datasetReservedHelp": "Samtaler reserveret til en partner. Send dem et privat sted hen: på Hugging Face starter deres repository som privat, en S3 bucket skal allerede være det.",
             "datasetsError": "En destination skal modtage mindst ét datasæt.",
+            "datasetsHelp": "Det åbne og det reserverede datasæt går aldrig til samme sted: ellers ville de reserverede samtaler blive offentlige.",
             "datasetsLabel": "Datasæt, der sendes hertil",
             "delete": "Slet",
             "deleteConfirm": "Slette destinationen »{name}«?",
@@ -521,6 +568,8 @@
             "frequencyWeekly": "Hver mandag",
             "historyDate": "Dato",
             "historyDetails": "Forklaring",
+            "historyError": "Publikationen fejlede: {error}",
+            "historyWarning": "Publikationen er fuldført, med en advarsel: {warning}",
             "historyFailed": "Fejl",
             "historyNoDataset": "Ingen datasæt publiceret",
             "historyNoError": "Publikation fuldført uden fejl.",
@@ -530,18 +579,28 @@
             "historyRunning": "Kører",
             "historyStatus": "Status",
             "historySucceeded": "Succesfuld",
-            "historyTechnicalError": "Publikationen fejlede af tekniske årsager. Se serverloggene for detaljer.",
             "hourLabel": "Tid",
             "kindHuggingface": "Hugging Face",
             "kindLabel": "Destinationstype",
             "kindS3": "S3 bucket",
             "lastRun": "Seneste publikation",
             "lastRunNever": "Ingen publikation registreret.",
+            "manageTitle": "Håndtering af reservationer",
             "nameLabel": "Navn",
             "nextRun": "Næste publikation: {date}",
             "nextRunNever": "Ingen publikation planlagt.",
             "requestPending": "Publikation anmodet for {duration} siden, venter på publiceringsjobbet",
+            "reservedHelp": "De holdes uden for det åbne datasæt og går til de destinationer, der modtager det reserverede. Det rå datasæt beholder dem.",
+            "reservedSee": "Se reserverede samtaler",
+            "reservedTitle": "Reserverede samtaler",
+            "reservedWarning": "Denne destination modtager de samtaler, der er reserveret til en partner. Sørg for, at kun den partner kan læse den.",
             "noDestinations": "Ingen destination: datasættet sendes ingen steder hen.",
+            "overview": "Overblik",
+            "overviewLastRun": "Seneste publikation",
+            "overviewNoPartner": "Ingen aktiv destination modtager det reserverede datasæt.",
+            "overviewPartners": "Det reserverede datasæt går til",
+            "overviewPartnersHelp": "Hver af dem modtager alle reserverede samtaler.",
+            "overviewReservedSent": "heraf {sent} allerede sendt til partneren",
             "prefixHelp": "Tilføjes foran hver fil, så en bucket kan deles mellem flere instanser.",
             "prefixLabel": "Præfiks",
             "publishNow": "Publicer",
@@ -549,11 +608,18 @@
             "publishing": "Publikation…",
             "rawWarning": "Denne destination modtager rådata, som indeholder samtaler, der er sat til side på grund af personoplysninger. Sørg for, at den er privat.",
             "regionLabel": "Region",
+            "releaseAll": "Offentliggør alle reserverede samtaler…",
+            "releaseChanged": "Partneren har modtaget flere samtaler, siden siden blev indlæst. Læs advarslen igen før offentliggørelse.",
+            "releaseConfirm": "Offentliggør",
+            "releaseSuccess": "{count} samtaler kommer med i det åbne datasæt ved næste publikation.",
+            "releaseTitle": "Offentliggøre {count} reserverede samtaler?",
+            "releaseWarning": "De kommer med i det åbne datasæt ved næste publikation. {sent} er allerede sendt til partneren: offentliggøres de, ødelægger det deres evaluering. Det kan ikke fortrydes.",
             "repoPathHelp": "I formatet organisation/arkiv. Rådatasættet sendes til det samme navn efterfulgt af -raw.",
             "repoPathLabel": "Arkiv",
             "runCounts": "Offentliggjorte samtaler: {published} · sat til side: {heldBack}.",
             "runCountsUnknown": "Denne kørsel genopbyggede ikke det åbne datasæt.",
             "runFailed": "Mislykkedes den {date}",
+            "runReserved": "Reserveret: {reserved}.",
             "runRunning": "Kører siden {date}",
             "runSucceeded": "Succesfuld den {date}",
             "save": "Gem",
@@ -562,6 +628,7 @@
             "secretKeep": "Lad feltet stå tomt for at beholde de gemte nøgler.",
             "secretKeyLabel": "Hemmelig nøgle",
             "secureLabel": "Forbindelse via HTTPS",
+            "settingsTitle": "Indstillinger",
             "subtitle": "Konfigurer destinationer og deres frekvens. Historikken samler alle publikationer.",
             "timezoneLabel": "Tidszone",
             "voterIds": {
@@ -604,7 +671,9 @@
                     "none": "ingen",
                     "allScores": "Alle scorer"
                 }
-            }
+            },
+            "datasetNone": "Ingen",
+            "datasetNoneHelp": "Til en destination, der kun modtager det rå datasæt."
         },
         "settings": {
             "authentification": {
@@ -829,6 +898,111 @@
             "title": "Promptforslag",
             "validation": "Indtast et forslag, og vælg en kategori."
         },
+        "tools": {
+            "allFunctions": "Alle funktioner",
+            "allFunctionsHint": "Også dem, serveren tilføjer senere.",
+            "errors": {
+                "invalid_credential": "Udbyderen afviser adgangsoplysningen.",
+                "no_credential": "Ingen nøgle: hverken på værktøjet eller på serveren.",
+                "no_credit": "Udbyderens konto har ikke flere kreditter.",
+                "no_url": "Udfyld MCP-serverens adresse.",
+                "timeout": "Serveren var for længe om at svare.",
+                "unknown_builtin": "Intet indbygget værktøj har denne nøgle.",
+                "unreachable": "Serveren svarer ikke eller returnerer en fejl."
+            },
+            "functionsHint": "Vælg de funktioner, modellerne kan bruge.",
+            "functionsLegend": "Funktioner tilbudt til modellerne",
+            "functionsUntested": "Test værktøjet for at se serverens funktioner.",
+            "list": {
+                "add": "Tilføj en MCP-server",
+                "builtin": "Indbygget",
+                "calls": "Brug (30 dage)",
+                "enabled": "Til",
+                "failures": "{count} fejlede",
+                "health": {
+                    "checking": "Kontrollerer…",
+                    "invalid_credential": "Adgangsoplysning afvist",
+                    "no_credential": "Ingen nøgle",
+                    "no_credit": "Ingen kreditter",
+                    "no_url": "Ingen adresse",
+                    "ok": "Svarer",
+                    "timeout": "For langsom",
+                    "title": "Status",
+                    "unknown": "Ukendt",
+                    "unknown_builtin": "Ukendt værktøj",
+                    "unreachable": "Svarer ikke"
+                },
+                "intro": "Værktøjer, der er slået til, tilbydes besøgende før hver sammenligning. Slå et fra for at trække det tilbage med det samme uden at miste dets indstillinger.",
+                "label": "Værktøj",
+                "recheck": "Kontroller igen",
+                "rechecking": "Kontrollerer…",
+                "switch": "Slå {label} til",
+                "switchedOff": "'{label}' tilbydes ikke længere til besøgende.",
+                "switchedOn": "'{label}' tilbydes til besøgende."
+            },
+            "remove": "Fjern adgangsoplysningen",
+            "removeConfirm": "Bekræft fjernelse",
+            "removed": "Adgangsoplysningen er fjernet.",
+            "secretHintBuiltin": "Udbyderens API-nøgle. Lad feltet stå tomt for at beholde den gemte nøgle; er der ingen gemt, bruges serverens (LINKUP_API_KEY).",
+            "secretHintMcp": "Et token, sendt som 'Authorization: Bearer', eller en hel header som 'Navn: værdi'. Lad feltet stå tomt for at beholde det gemte.",
+            "secretSet": "Adgangsoplysning angivet",
+            "secretUnset": "Ingen adgangsoplysning",
+            "test": "Test værktøjet",
+            "testFailed": "Testen fejlede",
+            "testHint": "Testen bruger den gemte konfiguration: gem dine ændringer først.",
+            "testing": "Tester…",
+            "testOk": "Værktøjet svarer.",
+            "testOkFunctions": "Serveren svarer og tilbyder {count} funktioner.",
+            "wizard": {
+                "connect": {
+                    "hint": "En MCP-server giver modellerne nye funktioner: søgning i data, læsning af dokumentation. Indtast dens adresse, og test forbindelsen. Intet gemmes før sidste trin.",
+                    "mustTest": "Test forbindelsen for at fortsætte.",
+                    "secret": "Adgangsoplysning (valgfri)",
+                    "secretHint": "Lad feltet stå tomt, hvis serveren er offentlig. Ellers et token, sendt som 'Authorization: Bearer', eller en hel header som 'Navn: værdi'. Den krypteres og vises aldrig igen.",
+                    "test": "Test forbindelsen",
+                    "title": "Forbind til MCP-serveren",
+                    "url": "Serverens adresse",
+                    "urlHint": "MCP-serverens HTTP-adresse, ofte med /mcp til sidst."
+                },
+                "limit": {
+                    "count": "{count} af {total}",
+                    "hint": "Vælg de funktioner, modellerne kan bruge.",
+                    "title": "Vælg funktionerne"
+                },
+                "next": "Fortsæt",
+                "present": {
+                    "description": "Beskrivelse",
+                    "descriptionHint": "Én sætning om, hvad værktøjet lader modellerne gøre.",
+                    "hint": "Besøgende ser dette navn og denne sætning, når de vælger deres værktøjer før en sammenligning.",
+                    "key": "Teknisk nøgle: {key}",
+                    "label": "Navn",
+                    "preview": "Det, besøgende ser",
+                    "title": "Præsenter værktøjet for besøgende"
+                },
+                "progress": "Trin til at tilføje et værktøj",
+                "review": {
+                    "allFunctions": "Alle ({count}) og dem, der tilføjes senere",
+                    "create": "Opret værktøjet",
+                    "created": "'{label}' er tilføjet.",
+                    "creating": "Opretter…",
+                    "edit": "Rediger",
+                    "enable": "Tilbyd til besøgende nu",
+                    "enableHint": "Ellers oprettes værktøjet slået fra, og du slår det til senere fra listen.",
+                    "failed": "Værktøjet blev ikke oprettet",
+                    "functions": "Funktioner",
+                    "noDescription": "Ingen",
+                    "secret": "Adgangsoplysning",
+                    "title": "Kontroller og opret"
+                },
+                "steps": {
+                    "connect": "Forbind",
+                    "limit": "Begræns",
+                    "present": "Præsenter",
+                    "review": "Opret"
+                },
+                "stepState": "Trin {current} af {total}"
+            }
+        },
         "voteTags": {
             "active": "Aktiv",
             "addTitle": "Tilføj en etiket",
@@ -899,11 +1073,14 @@
         },
         "title": "Hvordan kan jeg hjælpe dig i dag?",
         "tools": {
+            "add": "Tilføj værktøjer",
+            "clear": "Ryd alle",
             "contract": "Når de er slået til, tilbydes de valgte værktøjer til begge sammenlignede modeller, som frit kan vælge at bruge dem eller ej.",
             "count": "{count} værktøjer",
             "label": "Værktøjer",
             "locked": "Værktøjerne er låst for hele samtalen.",
-            "none": "Intet værktøj"
+            "none": "Intet værktøj",
+            "viewAll": "Se alle værktøjer"
         }
     },
     "arene": {
@@ -1079,6 +1256,30 @@
         "success": "Du er nu logget ind!"
     },
     "chatbot": {
+        "activity": {
+            "collapse": "Vis mindre",
+            "failed": "Værktøjet svarede ikke",
+            "reasoning": "Ræsonnement",
+            "showAll": "Vis alle",
+            "state": {
+                "intermediate_content": {
+                    "finished": "Kommentar færdig",
+                    "pending": "Kommentar i gang…"
+                },
+                "reasoning": {
+                    "finished": "Ræsonnement færdigt",
+                    "pending": "Ræsonnement i gang…"
+                },
+                "tool": {
+                    "finished": "Værktøjskald “{name}“ færdigt",
+                    "pending": "Værktøjskald “{name}“ i gang…"
+                },
+                "web_search": {
+                    "finished": "Websøgning færdig",
+                    "pending": "Websøgning i gang…"
+                }
+            }
+        },
         "announce": {
             "generating": "Modellerne skriver deres svar…",
             "ready": "Begge svar er klar."
@@ -1098,12 +1299,18 @@
             }
         },
         "loading": "Indlæser svar",
+        "parameters": "Indstillinger for samtalen",
         "reasoning": {
             "finished": "Tænkning afsluttet",
             "inProgress": "Tænker…"
         },
         "revealButton": "Afslør modellerne",
         "tools": {
+            "enabled": "Aktiverede værktøjer",
+            "label": {
+                "tool": "Kald “{name}“: “{request}“",
+                "web_search": "Søg “{request}“"
+            },
             "noResult": "Intet resultat",
             "running": "Søger…"
         }
@@ -1184,7 +1391,12 @@
         "previewEmpty": "Forhåndsvisningen vises her.",
         "toastError": "Ugyldige data",
         "toastSuccess": "Data gemt",
-        "unsavedChanges": "Du har ændringer, der ikke er gemt. Er du sikker på, at du vil forlade siden?"
+        "unsavedChanges": "Du har ændringer, der ikke er gemt. Er du sikker på, at du vil forlade siden?",
+        "upload": {
+            "browse": "Gennemse filer",
+            "current": "Nuværende uploadet billede",
+            "remove": "Fjern billede"
+        }
     },
     "general": {
         "document": {
