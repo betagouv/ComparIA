@@ -521,6 +521,8 @@
             "frequencyWeekly": "Hver mandag",
             "historyDate": "Dato",
             "historyDetails": "Forklaring",
+            "historyError": "Publikationen fejlede: {error}",
+            "historyWarning": "Publikationen er fuldført, med en advarsel: {warning}",
             "historyFailed": "Fejl",
             "historyNoDataset": "Ingen datasæt publiceret",
             "historyNoError": "Publikation fuldført uden fejl.",
