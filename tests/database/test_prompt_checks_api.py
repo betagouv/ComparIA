@@ -147,6 +147,29 @@ def test_a_working_check_reads_as_healthy(
     assert status.consecutive_failures == 0
 
 
+def test_a_provider_refusing_every_message_reads_as_unhealthy(
+    db: FakeSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refusals never pause the check, so the panel is the only place a
+    provider turning everything down shows up."""
+
+    async def get_prompt_check():
+        return seeded_row()
+
+    monkeypatch.setattr(pc_admin_module, "get_prompt_check", get_prompt_check)
+    monkeypatch.setattr(pc_admin_module, "get_consecutive_failures", lambda: 0)
+    monkeypatch.setattr(
+        pc_admin_module,
+        "get_consecutive_refusals",
+        lambda: prompt_checks_module.UNHEALTHY_AFTER_FAILURES,
+    )
+
+    status = asyncio.run(pc_admin_module.read_prompt_check())
+
+    assert status.healthy is False
+    assert status.consecutive_failures == prompt_checks_module.UNHEALTHY_AFTER_FAILURES
+
+
 def test_a_rejected_key_reads_as_unhealthy(
     db: FakeSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -277,6 +300,46 @@ def test_a_typed_key_replaces_the_stored_one(
     assert db.row.api_key == "sk-new"
 
 
+EDEN = "https://api.edenai.run/v3"
+
+
+@pytest.mark.parametrize(("stored", "sent"), [(None, EDEN), (EDEN, None)])
+def test_a_new_address_without_a_key_drops_the_stored_one(
+    db: FakeSession,
+    invalidations: list[str],
+    stored: str | None,
+    sent: str | None,
+) -> None:
+    """The key typed for one provider never goes to another."""
+    db.row.api_base, db.row.api_key = stored, "sk-stored"
+
+    result = put_check(api_base=sent)
+
+    assert db.row.api_base == sent
+    assert db.row.api_key is None
+    assert result.has_api_key is False
+
+
+def test_a_new_address_takes_the_key_typed_with_it(
+    db: FakeSession, invalidations: list[str]
+) -> None:
+    db.row.api_key = "sk-stored"
+
+    put_check(api_base=EDEN, api_key="eden-key")
+
+    assert db.row.api_key == "eden-key"
+
+
+def test_the_same_address_keeps_the_key(
+    db: FakeSession, invalidations: list[str]
+) -> None:
+    db.row.api_base, db.row.api_key = EDEN, "eden-key"
+
+    put_check(api_base=EDEN)
+
+    assert db.row.api_key == "eden-key"
+
+
 def test_removing_the_key_falls_back_to_the_environment(
     db: FakeSession, invalidations: list[str]
 ) -> None:
@@ -313,6 +376,7 @@ def test_the_form_schema_holds_the_criteria() -> None:
     assert list(schema["properties"]) == [
         "enabled",
         "required",
+        "api_base",
         "model",
         "api_key",
         "description",
@@ -357,7 +421,13 @@ def test_other_changes_leave_the_rejected_flag(
     assert client.deleted == []
 
 
-def serve_models(monkeypatch: pytest.MonkeyPatch, handler) -> None:
+def serve_models(
+    monkeypatch: pytest.MonkeyPatch, handler, api_base: str | None = None
+) -> None:
+    async def get_prompt_check():
+        return PromptCheck(id=1, api_base=api_base)
+
+    monkeypatch.setattr(pc_admin_module, "get_prompt_check", get_prompt_check)
     client = httpx.AsyncClient
     monkeypatch.setattr(
         checks.httpx,
@@ -390,6 +460,23 @@ def test_the_model_list_comes_from_openrouter(monkeypatch: pytest.MonkeyPatch) -
         ("perplexity/pplx-decider-v1.2", "Decider V1.2"),
         ("liquid/d1-ultra", "liquid/d1-ultra"),
     ]
+
+
+def test_the_model_list_comes_from_the_saved_api_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url)
+        return httpx.Response(200, json={"data": [{"id": "~gpt-sol-latest"}]})
+
+    serve_models(monkeypatch, handler, api_base="https://api.edenai.run/v3")
+
+    models = asyncio.run(pc_admin_module.read_prompt_check_models())
+
+    assert str(asked[0]) == "https://api.edenai.run/v3/models"
+    assert [m.id for m in models] == ["~gpt-sol-latest"]
 
 
 def test_the_model_list_is_empty_when_openrouter_is_down(

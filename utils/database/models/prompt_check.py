@@ -1,7 +1,7 @@
 """
 The check run on a user prompt before it reaches the arena models.
 
-A decision model on OpenRouter answers each criterion an admin wrote, a yes/no
+A decision model answers each criterion an admin wrote, a yes/no
 question about the prompt, with the probability of yes. Each criterion carries
 its own threshold and its own action, so an instance can block attempts to get
 round the rules, warn about personal data and merely log the rest in one call.
@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
 from utils.database.encrypted import EncryptedStr
+from utils.validation import StripAndEmptyAsNone, is_secure_url
 
 from .utils import AutoDatetime, ModelId
 
@@ -50,15 +51,19 @@ FIELDS = {
     "enabled": {"title": "Message check"},
     "required": {
         "title": "Required check",
-        "description": "When the check cannot answer (timeout, OpenRouter busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several OpenRouter failures in a row, messages go through unchecked a minute at a time.",
+        "description": "When the check cannot answer (timeout, provider busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several provider failures in a row, messages go through unchecked a minute at a time.",
+    },
+    "api_base": {
+        "title": "API address",
+        "description": "An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. Left empty, the check uses OpenRouter.",
     },
     "model": {
         "title": "Decision model",
-        "description": "A decision model from OpenRouter.",
+        "description": "A model from the provider at the API address.",
     },
     "api_key": {
-        "title": "OpenRouter API key",
-        "description": "Left empty, the check uses OPENROUTER_API_KEY.",
+        "title": "API key",
+        "description": "The key for the API address. Left empty on OpenRouter, the check uses OPENROUTER_API_KEY.",
     },
     "description": {
         "title": "Instance description",
@@ -210,11 +215,34 @@ SameModelsCap = Annotated[
 ]
 
 
+def check_api_base(value: str | None) -> str | None:
+    """None for OpenRouter, else an https address with no trailing slash.
+
+    The stored key is sent there, hence no plain http but on this machine."""
+    if value is None:
+        return None
+    value = value.rstrip("/")
+    if len(value) > 200:
+        raise ValueError("The API address is too long")
+    if not is_secure_url(value):
+        raise ValueError("The API address must start with https://")
+    return value
+
+
+ApiBase = Annotated[
+    str | None,
+    StripAndEmptyAsNone,
+    AfterValidator(check_api_base),
+    Field(**FIELDS["api_base"]),
+]
+
+
 class PromptCheckBase(SQLModel):
     enabled: Annotated[bool, Field(**FIELDS["enabled"])] = True
     # On, nothing reaches the models unchecked. Off, a check that cannot answer
     # lets the message through: an instance can rather be open than strict.
     required: Annotated[bool, Field(**FIELDS["required"])] = True
+    api_base: ApiBase = None
     # Empty until an admin picks one: which model, and at what cost, is theirs
     # to choose. Nothing is checked before.
     model: Annotated[
@@ -235,7 +263,7 @@ class PromptCheck(PromptCheckBase, table=True):
     __tablename__ = "prompt_check"
 
     id: int = Field(default=1, primary_key=True)
-    # Overrides OPENROUTER_API_KEY when set, so an instance can be configured
+    # Overrides the environment's key when set, so an instance can be configured
     # without a redeploy. Encrypted at rest; reads as an UnreadableSecret, not
     # a str, when no configured key opens it.
     api_key: str | None = Field(default=None, sa_type=EncryptedStr)
@@ -310,11 +338,11 @@ class PromptCheckStatus(PromptCheckPublic):
     all through unchecked."""
 
     consecutive_failures: int = 0
-    # OpenRouter refused the key: every message is refused until it is fixed.
+    # The provider refused the key: every message is refused until it is fixed.
     key_rejected: bool = False
-    # OpenRouter answered 402: the account or the key ran out of credits.
+    # The provider answered 402: the account or the key ran out of credits.
     out_of_credits: bool = False
-    # No key stored and no OPENROUTER_API_KEY: the check does not run at all,
+    # No key stored and none in the environment: the check does not run at all,
     # required or not.
     no_api_key: bool = False
     no_model: bool = False

@@ -411,7 +411,7 @@
                 "warn": "Warn"
             },
             "apiKey": {
-                "removed": "Key removed. The check now uses OPENROUTER_API_KEY."
+                "removed": "Key removed. The check now uses the key set in the environment."
             },
             "bench": {
                 "caption": "Score, threshold and result by criterion",
@@ -431,7 +431,7 @@
                 "empty": "Write a message before running the test.",
                 "errors": {
                     "call_failed": "The call to the model failed: {error}",
-                    "no_api_key": "No OpenRouter API key is configured: the check cannot run.",
+                    "no_api_key": "No API key is configured: the check cannot run.",
                     "no_model": "No decision model is picked: the check cannot run."
                 },
                 "ignored": "Not watched",
@@ -468,14 +468,14 @@
             },
             "health": {
                 "failures": "{count} failures in a row",
-                "keyRejected": "OpenRouter refuses the key",
-                "keyRejectedHint": "Every message is refused until the key is fixed. Paste a valid OpenRouter key below.",
-                "keyRejectedHintOptional": "The check is not required, so messages go through unchecked until the key is fixed. Paste a valid OpenRouter key below.",
-                "noCredits": "OpenRouter has no credits left for this key",
-                "noCreditsHint": "Every message is refused until the account or the key's limit is topped up. Add credits on OpenRouter or paste another key below.",
-                "noCreditsHintOptional": "The check is not required, so messages go through unchecked until the account or the key's limit is topped up. Add credits on OpenRouter or paste another key below.",
+                "keyRejected": "The provider refuses the key",
+                "keyRejectedHint": "Every message is refused until the key is fixed. Paste a valid key below.",
+                "keyRejectedHintOptional": "The check is not required, so messages go through unchecked until the key is fixed. Paste a valid key below.",
+                "noCredits": "The provider has no credits left for this key",
+                "noCreditsHint": "Every message is refused until the account or the key's limit is topped up. Add credits with the provider or paste another key below.",
+                "noCreditsHintOptional": "The check is not required, so messages go through unchecked until the account or the key's limit is topped up. Add credits with the provider or paste another key below.",
                 "noKey": "No API key",
-                "noKeyHint": "No key is stored here and OPENROUTER_API_KEY is not set: the check does not run and messages go through unchecked, even when it is required. Paste an OpenRouter key below.",
+                "noKeyHint": "No key is stored here and, on OpenRouter, none is set in OPENROUTER_API_KEY: the check does not run and messages go through unchecked, even when it is required. Paste a key below.",
                 "noModel": "No decision model",
                 "noModelHint": "Pick a decision model below: until there is one, the check does not run and messages go through unchecked, even when it is required.",
                 "unhealthy": "The check no longer answers",
@@ -540,8 +540,8 @@
                 "criteriaEmpty": "No criteria: only topics and languages are analysed.",
                 "formTitle": "Analysis settings",
                 "help": "Before each publication, the decision model reads every conversation, questions and answers included. It says whether it holds personal data or spam, and gives its topics and languages.",
-                "noKey": "No OpenRouter key",
-                "noKeyHint": "None here, on the message check or in OPENROUTER_API_KEY: the analysis cannot run.",
+                "noKey": "No API key",
+                "noKeyHint": "None here, on the message check or in the environment: the analysis cannot run.",
                 "noModel": "No decision model",
                 "noModelHint": "Nothing is analysed, so no new conversation is published. Pick a model below.",
                 "reasons": {
@@ -1445,9 +1445,13 @@
             }
         },
         "dataset_check_upsert": {
+            "api_base": {
+                "help": "An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. With the key left empty too, the analysis uses the message check's address and key.",
+                "label": "API address"
+            },
             "api_key": {
-                "help": "Left empty, the analysis uses the message check's key, then OPENROUTER_API_KEY.",
-                "label": "OpenRouter API key"
+                "help": "The key for the API address. With the address left empty too, the analysis uses the message check's address and key.",
+                "label": "API key"
             },
             "category_threshold": {
                 "help": "A topic is given from this score. None reached: \"Other\".",
@@ -1492,13 +1496,13 @@
                 "label": "Language threshold"
             },
             "model": {
-                "help": "A decision model from OpenRouter. Empty, no conversation is analysed or published.",
+                "help": "A model from the provider at the API address. Empty, no conversation is analysed or published.",
                 "label": "Decision model"
             }
         },
         "endpoint_upsert": {
             "api_base": {
-                "help": "Base URL for the API endpoint.",
+                "help": "Base URL for the API endpoint (e.g. https://api.edenai.run/v3 for Eden AI).",
                 "label": "API base URL"
             },
             "api_key": {
@@ -1506,7 +1510,7 @@
                 "label": "API secret key"
             },
             "api_type": {
-                "help": "API format (e.g. 'openrouter' or 'openai' for OpenAI-compatible APIs).",
+                "help": "API format (e.g. 'openrouter', or 'openai' for an OpenAI-compatible API such as Eden AI).",
                 "label": "Api type"
             },
             "api_version": {
@@ -1691,9 +1695,13 @@
             }
         },
         "prompt_check_upsert": {
+            "api_base": {
+                "help": "An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. Left empty, the check uses OpenRouter.",
+                "label": "API address"
+            },
             "api_key": {
-                "help": "Left empty, the check uses OPENROUTER_API_KEY.",
-                "label": "OpenRouter API key"
+                "help": "The key for the API address. Left empty on OpenRouter, the check uses OPENROUTER_API_KEY.",
+                "label": "API key"
             },
             "conversations_per_ip_per_hour": {
                 "help": "Over a sliding hour, even when the check is off. Shared by everyone behind the same IP (a school, a ministry); partner cohorts (Pix) are not counted. 0 turns the limit off, empty goes back to the instance default.",
@@ -1714,7 +1722,7 @@
                 "label": "Message check"
             },
             "model": {
-                "help": "A decision model from OpenRouter.",
+                "help": "A model from the provider at the API address.",
                 "label": "Decision model"
             },
             "PromptCheckCriterion": {
@@ -1746,7 +1754,7 @@
                 }
             },
             "required": {
-                "help": "When the check cannot answer (timeout, OpenRouter busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several OpenRouter failures in a row, messages go through unchecked a minute at a time.",
+                "help": "When the check cannot answer (timeout, provider busy, key refused), the message is refused. Off, it goes through unchecked. Either way, after several provider failures in a row, messages go through unchecked a minute at a time.",
                 "label": "Required check"
             }
         },

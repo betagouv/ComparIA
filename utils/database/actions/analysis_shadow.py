@@ -69,8 +69,8 @@ async def analysis_shadow(*, sample: int = 500) -> None:
         try:
             scores = await score_comparison(conversation_text(row), analysis)
         except Exception as e:
-            if status := stopping_status(e):
-                raise AnalysisStopped(f"OpenRouter answered {status}") from e
+            if status := stopping_status(e, analysis.api_base):
+                raise AnalysisStopped(f"The provider answered {status}") from e
             failed += 1
             logger.warning(f"Could not score '{row.id}': {e!r}")
             continue

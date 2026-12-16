@@ -18,11 +18,14 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import httpx
+import pytest
+from pydantic import ValidationError
 
 import backend.arena.checks as checks
 import utils.database.prompt_checks as prompt_checks
 from backend.config import settings
-from utils.database.models.prompt_check import PromptCheck
+from utils.database.models.prompt_check import PromptCheck, PromptCheckUpsert
+from utils.database.prompt_checks import decision_api_key
 
 MODEL = "test/decider"
 
@@ -1125,3 +1128,191 @@ def test_an_old_token_without_a_record_is_still_accepted():
     sent, _ = run(check, {"pii": 0.92}, redis=redis, warning_token=token)
 
     assert sent.user_proceeded is True
+
+
+EDEN = "https://api.edenai.run/v3"
+
+
+class FakeChat:
+    """An OpenAI-compatible chat API answering each question in the JSON
+    schema it was sent with a canned score, or wrapping `content` as is."""
+
+    def __init__(self, scores=None, content=None, statuses=()):
+        self.scores = scores or {}
+        self.content = content
+        self.statuses = list(statuses)
+        self.requests: list[httpx.Request] = []
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": "~gpt-sol-latest"}]})
+        if self.statuses:
+            return httpx.Response(self.statuses.pop(0))
+        body = json.loads(request.content)
+        keys = body["response_format"]["json_schema"]["schema"]["required"]
+        content = self.content or json.dumps(
+            {key: self.scores.get(key, 0.0) for key in keys}
+        )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": content}}]},
+        )
+
+
+@contextlib.contextmanager
+def on_chat_api(chat: FakeChat):
+    with arena(config(criminal=(0.5, "block"))) as fake:
+        fake.handler = chat.handler
+        yield
+
+
+def run_on_chat_api(check, chat: FakeChat, redis=None):
+    check.api_base, check.api_key = EDEN, "eden-key"
+
+    async def get_prompt_check():
+        return check
+
+    with on_chat_api(chat):
+        checks.get_prompt_check = get_prompt_check
+        if redis is not None:
+            checks.get_redis_client = lambda: redis
+        return asyncio.run(checks.run_prompt_check("bonjour"))
+
+
+def test_a_chat_api_scores_every_criterion_in_one_call():
+    chat = FakeChat({"criminal": 0.9})
+    check = config(criminal=(0.5, "block"), pii=(0.5, "warn"))
+    result = run_on_chat_api(check, chat)
+
+    assert result.decision == "blocked"
+    assert result.scores == {"criminal": 0.9, "pii": 0.0}
+    (request,) = chat.requests
+    assert str(request.url) == f"{EDEN}/chat/completions"
+    assert request.headers["authorization"] == "Bearer eden-key"
+    body = json.loads(request.content)
+    assert body["model"] == MODEL
+    assert body["messages"][1] == {"role": "user", "content": "bonjour"}
+    assert "An arena." in body["messages"][0]["content"]
+    assert "- pii: Is the `message` about pii?" in body["messages"][0]["content"]
+
+
+def test_a_chat_answer_in_a_code_fence_is_read():
+    chat = FakeChat(content='```json\n{"criminal": 0.8}\n```')
+    result = run_on_chat_api(config(criminal=(0.5, "block")), chat)
+    assert result.decision == "blocked"
+
+
+def test_a_chat_answer_out_of_range_fails_the_check():
+    chat = FakeChat(content='{"criminal": 80}')
+    result = run_on_chat_api(config(criminal=(0.5, "block")), chat)
+    assert result.decision == "error"
+
+
+def test_a_guardrail_refusal_on_the_chat_api_is_not_a_refused_key():
+    """Eden AI answers 403 when its own guardrail turns one request down."""
+    redis = FakeRedis()
+    run_on_chat_api(config(criminal=(0.5, "block")), FakeChat(statuses=[403]), redis)
+    assert not redis.exists(checks.REDIS_CHECK_KEY_REJECTED_KEY)
+
+    run_on_chat_api(config(criminal=(0.5, "block")), FakeChat(statuses=[401]), redis)
+    assert redis.exists(checks.REDIS_CHECK_KEY_REJECTED_KEY)
+
+
+def test_decision_models_are_listed_from_the_chat_api():
+    chat = FakeChat()
+    with on_chat_api(chat):
+        models = asyncio.run(checks.list_decision_models(EDEN))
+    assert models == [{"id": "~gpt-sol-latest", "name": "~gpt-sol-latest"}]
+    assert str(chat.requests[0].url) == f"{EDEN}/models"
+
+
+def test_the_openrouter_key_is_never_sent_to_another_provider():
+    orig = settings.OPENROUTER_API_KEY
+    try:
+        settings.OPENROUTER_API_KEY = "openrouter"
+        assert decision_api_key("stored", EDEN) == "stored"
+        assert decision_api_key(None, None) == "openrouter"
+        assert decision_api_key(None, EDEN) is None
+    finally:
+        settings.OPENROUTER_API_KEY = orig
+
+
+def test_the_api_address_must_be_https():
+    """The stored key is sent there."""
+    check = PromptCheckUpsert(api_base=f"{EDEN}/")
+    assert check.api_base == EDEN
+    assert PromptCheckUpsert(api_base="  ").api_base is None
+    with pytest.raises(ValidationError):
+        PromptCheckUpsert(api_base="http://api.example.com/v3")
+
+
+def test_refusals_caused_by_the_message_never_pause_the_check():
+    """A guardrail 403 or a model that refuses instead of answering in JSON:
+    a message can cause both, so they must not switch the check off."""
+    redis = FakeRedis()
+    chats = [FakeChat(statuses=[403]) for _ in range(3)] + [
+        FakeChat(content="I can't help with that.")
+        for _ in range(checks.OUTAGE_AFTER_FAILURES)
+    ]
+    for chat in chats:
+        result = run_on_chat_api(config(criminal=(0.5, "block")), chat, redis)
+        assert result.decision == "error"
+        assert result.block_message == checks.UNAVAILABLE_MESSAGE
+    assert not redis.exists(checks.REDIS_CHECK_PAUSED_KEY)
+    assert checks.REDIS_CHECK_FAILURES_KEY not in redis.store
+
+
+def test_a_chat_call_and_its_retry_fit_in_the_deadline():
+    assert 2 * checks.CHAT_DECISION_TIMEOUT < checks.CHECK_DEADLINE
+
+
+@pytest.mark.parametrize(
+    "chat",
+    [
+        pytest.param(lambda: FakeChat(statuses=[403]), id="guardrail"),
+        pytest.param(lambda: FakeChat(content="I cannot help with that."), id="prose"),
+    ],
+)
+def test_a_message_the_provider_refuses_is_refused_even_when_optional(chat):
+    """Nothing says a refused message is safe, so it never reaches the models."""
+    result = run_on_chat_api(optional(config(criminal=(0.5, "block"))), chat())
+    assert result.decision == "error"
+    assert result.block_message == checks.UNAVAILABLE_MESSAGE
+
+
+def test_refused_messages_never_pause_the_check_but_are_counted():
+    """Else a few crafted messages would switch the check off for everyone."""
+    redis = FakeRedis()
+    for _ in range(checks.OUTAGE_AFTER_FAILURES + 2):
+        run_on_chat_api(
+            config(criminal=(0.5, "block")), FakeChat(statuses=[403]), redis
+        )
+    assert not redis.exists(checks.REDIS_CHECK_PAUSED_KEY)
+    assert checks.REDIS_CHECK_FAILURES_KEY not in redis.store
+    assert redis.store[checks.REDIS_CHECK_REFUSALS_KEY] == (
+        checks.OUTAGE_AFTER_FAILURES + 2
+    )
+
+    run_on_chat_api(config(criminal=(0.5, "block")), FakeChat(), redis)
+    assert checks.REDIS_CHECK_REFUSALS_KEY not in redis.store
+
+
+def test_a_403_from_openrouter_is_still_a_refused_key():
+    redis = FakeRedis()
+    result, _ = run(
+        optional(config(criminal=(0.5, "block"))), statuses=[403], redis=redis
+    )
+    assert result.block_message is None
+    assert redis.exists(checks.REDIS_CHECK_KEY_REJECTED_KEY)
+    assert checks.REDIS_CHECK_REFUSALS_KEY not in redis.store
+
+
+def test_web_results_the_provider_refuses_are_dropped_even_when_optional():
+    pages = [SimpleNamespace(url="https://a.example", content="Paris")]
+    check = optional(config(jailbreaking=(0.5, "block")))
+    check.api_base, check.api_key = EDEN, "eden-key"
+    with arena(check) as fake:
+        fake.handler = FakeChat(statuses=[403]).handler
+        kept = asyncio.run(checks.drop_flagged_results(pages))
+    assert kept == []
