@@ -172,6 +172,7 @@ async def warn_inactive_user(user: User, months: int, now: datetime) -> bool:
             platform_name=app_settings.platform_name,
             primary_color=app_settings.primary_color_light,
             secondary_color=app_settings.secondary_color_light,
+            font=app_settings.text_font,
             locale=locale,
         )
     except (smtplib.SMTPException, OSError) as error:

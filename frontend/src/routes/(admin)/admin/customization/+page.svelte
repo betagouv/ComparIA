@@ -1,13 +1,14 @@
 <script lang="ts">
   import { asset } from '$app/paths'
   import { Button } from '$components/dsfr'
-  import { FormColorInput, FormInput } from '$components/form'
+  import { FormColorInput, FormInput, FormSelect } from '$components/form'
   import Form from '$components/form/Form.svelte'
   import FormTranslate from '$components/form/FormTranslate.svelte'
   import { PageLayout } from '$components/layout'
   import { getAuthContext } from '$lib/auth.svelte'
   import { api } from '$lib/fastapi-client'
   import type { AppSettingsPublic } from '$lib/generated/admin'
+  import { FONTS, fontFamily } from '$lib/fonts'
   import { getVotesContext } from '$lib/global.svelte'
   import { useToast } from '$lib/helpers/useToast.svelte'
   import { m } from '$lib/i18n/messages'
@@ -33,7 +34,9 @@
     'primary_color_light',
     'primary_color_dark',
     'secondary_color_light',
-    'secondary_color_dark'
+    'secondary_color_dark',
+    'heading_font',
+    'text_font'
   ] as const
   const FIELDS = [
     ...CONFIG_FIELDS,
@@ -54,6 +57,17 @@
     },
     { id: 'secondary_color_dark', label: m['admin.settings.customization.colors.secondaryDark']() }
   ] as const
+
+  const FONT_PICKERS = [
+    { id: 'heading_font', label: m['admin.settings.customization.fonts.heading']() },
+    { id: 'text_font', label: m['admin.settings.customization.fonts.text']() }
+  ] as const
+  // Each name written in its own font, where the browser's menu allows it.
+  const FONT_OPTIONS = Object.entries(FONTS).map(([value, { label, family }]) => ({
+    value,
+    label,
+    style: `font-family: ${family}`
+  }))
 
   const auth = getAuthContext()
   const votes = getVotesContext()
@@ -258,6 +272,36 @@
             bind:value={form.form[id]}
           />
         {/each}
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-8! p-0 border-0">
+      <legend class="fr-h4">{m['admin.settings.customization.fonts.title']()}</legend>
+      <p class="fr-hint-text mt-0!">{m['admin.settings.customization.fonts.hint']()}</p>
+      <div class="gap-x-6 md:grid-cols-2 grid">
+        {#each FONT_PICKERS as { id, label } (id)}
+          <FormSelect
+            {id}
+            {label}
+            options={FONT_OPTIONS}
+            errors={form.errors}
+            bind:value={form.form[id]}
+          />
+        {/each}
+      </div>
+      <!-- Outside the pickers: a hint inside one would rebuild it and lose the focus. -->
+      <p class="fr-hint-text mt-0! mb-4!" aria-live="polite">
+        {#if form.form.heading_font === 'marianne' || form.form.text_font === 'marianne'}
+          {m['admin.settings.customization.fonts.marianne']()}
+        {/if}
+      </p>
+      <div class="p-4 rounded-sm bg-[--background-alt-grey]">
+        <p class="fr-h5 mb-2!" style:font-family={fontFamily(form.form.heading_font)}>
+          {m['admin.settings.customization.fonts.sampleHeading']()}
+        </p>
+        <p class="mb-0!" style:font-family={fontFamily(form.form.text_font)}>
+          {m['admin.settings.customization.fonts.sampleText']()}
+        </p>
       </div>
     </fieldset>
 

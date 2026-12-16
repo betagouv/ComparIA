@@ -20,7 +20,7 @@
   {#snippet formItem(fieldProps)}
     <select {...fieldProps} {disabled} bind:value class="fr-select">
       {#each options as option (option.value)}
-        <option value={option.value}>{option.label}</option>
+        <option value={option.value} style={option.style}>{option.label}</option>
       {/each}
     </select>
   {/snippet}

@@ -638,6 +638,15 @@
                     "secondaryLight": "Sekundærfarve (lyst tema)",
                     "title": "Platformfarver"
                 },
+                "fonts": {
+                    "heading": "Skrifttype til overskrifter",
+                    "hint": "Bruges i arenaen, på login-siden og i e-mails. Administrationen beholder Marianne.",
+                    "marianne": "Marianne er forbeholdt den franske stats tjenester.",
+                    "sampleHeading": "Hvilken model svarer bedst?",
+                    "sampleText": "Stil et spørgsmål, sammenlign to anonyme svar, og stem på det, du foretrækker.",
+                    "text": "Skrifttype til brødtekst",
+                    "title": "Skrifttyper"
+                },
                 "home": {
                     "bannerHint": "Vises øverst på forsiden. Lad feltet være tomt for ikke at vise et. **Tekst** for fed, [tekst](https://…) for et link.",
                     "bannerLabel": "Advarselsbanner",

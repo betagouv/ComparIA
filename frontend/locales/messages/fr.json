@@ -706,6 +706,15 @@
                     "secondaryLight": "Couleur secondaire (thème clair)",
                     "title": "Couleurs de la plateforme"
                 },
+                "fonts": {
+                    "heading": "Police des titres",
+                    "hint": "Utilisées sur l’arène, la page de connexion et dans les e-mails. L’administration garde Marianne.",
+                    "marianne": "Marianne est réservée aux services de l’État.",
+                    "sampleHeading": "Quel modèle répond le mieux ?",
+                    "sampleText": "Posez une question, comparez deux réponses anonymes et votez pour celle que vous préférez.",
+                    "text": "Police du texte",
+                    "title": "Polices"
+                },
                 "home": {
                     "bannerHint": "Affiché en haut de l’accueil. Laissez vide pour ne pas en afficher. **Texte** pour mettre en gras, [texte](https://…) pour un lien.",
                     "bannerLabel": "Bandeau d’avertissement",

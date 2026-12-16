@@ -11,6 +11,8 @@ const auth = {
     primary_color_dark: '#8585F6',
     secondary_color_light: '#A558A0',
     secondary_color_dark: '#D176CF',
+    heading_font: 'inter',
+    text_font: 'inter',
     homepage_url: null,
     enabled_locales: ['fr', 'en'],
     default_locale: 'fr'
@@ -47,6 +49,8 @@ const settings = (votesObjective: number): AppSettingsPublic => ({
   primary_color_dark: '#8585F6',
   secondary_color_light: '#A558A0',
   secondary_color_dark: '#D176CF',
+  heading_font: 'inter',
+  text_font: 'inter',
   homepage_url: null,
   home_title: { fr: 'Posez votre question' },
   home_prompt_placeholder: {},
@@ -158,5 +162,28 @@ describe('admin customization page', () => {
     expect(color.getAttribute('aria-invalid')).toBe('true')
     expect(await findByText(/contraste/i, { selector: '.fr-message--error' })).toBeTruthy()
     expect(api.request).not.toHaveBeenCalled()
+  })
+
+  it('previews the chosen fonts, warns about Marianne and sends them on save', async () => {
+    const { container, getByText, queryByText } = renderPage()
+    const heading = container.querySelector<HTMLSelectElement>('#heading_font')!
+    const text = container.querySelector<HTMLSelectElement>('#text_font')!
+
+    expect(
+      heading.querySelector<HTMLOptionElement>('option[value="lora"]')!.style.fontFamily
+    ).toContain('Lora')
+    expect(queryByText(/Marianne est réservée|Marianne is reserved/)).toBeNull()
+    await fireEvent.change(heading, { target: { value: 'aleo' } })
+    await fireEvent.change(text, { target: { value: 'marianne' } })
+
+    const sample = getByText(/Quel modèle|Which model/)
+    expect(sample.style.fontFamily).toContain('Aleo')
+    expect(getByText(/Marianne est réservée|Marianne is reserved/)).toBeTruthy()
+
+    await fireEvent.submit(heading.closest('form')!)
+    expect(await lastRequestBody()).toMatchObject({
+      heading_font: 'aleo',
+      text_font: 'marianne'
+    })
   })
 })

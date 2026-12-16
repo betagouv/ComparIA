@@ -14,6 +14,7 @@ from backend.utils.locale import (
     pick_locale,
     pick_translation,
 )
+from utils.database.models.app_settings import FONT_DEFAULT, FONT_STACKS, InstanceFont
 from utils.i18n import DEFAULT_LOCALE, SupportedLocale, TranslatableRaw
 
 logger = logging.getLogger("languia")
@@ -31,7 +32,7 @@ _EMAIL_SHELL = """\
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: {canvas_color}; color: #161616; font-family: Marianne, Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5;">
+<body style="margin: 0; padding: 0; background-color: {canvas_color}; color: #161616; font-family: {font_family}; font-size: 16px; line-height: 1.5;">
   <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">{preheader}</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background-color: {canvas_color};">
     <tr>
@@ -351,6 +352,7 @@ async def send_login_code(
     platform_name: str = _DEFAULT_PLATFORM_NAME,
     primary_color: str = _DEFAULT_PRIMARY_COLOR,
     secondary_color: str = _DEFAULT_SECONDARY_COLOR,
+    font: InstanceFont = FONT_DEFAULT,
     locale: SupportedLocale = DEFAULT_LOCALE,
 ) -> None:
     if not settings.SMTP_HOST:
@@ -367,6 +369,7 @@ async def send_login_code(
         platform_name=platform_name,
         primary_color=primary_color,
         secondary_color=secondary_color,
+        font=font,
         locale=locale,
         locales=locales,
     )
@@ -379,6 +382,7 @@ async def send_invite_link(
     platform_name: str = _DEFAULT_PLATFORM_NAME,
     primary_color: str = _DEFAULT_PRIMARY_COLOR,
     secondary_color: str = _DEFAULT_SECONDARY_COLOR,
+    font: InstanceFont = FONT_DEFAULT,
     locale: SupportedLocale = DEFAULT_LOCALE,
 ) -> None:
     if not settings.SMTP_HOST:
@@ -394,6 +398,7 @@ async def send_invite_link(
         platform_name=platform_name,
         primary_color=primary_color,
         secondary_color=secondary_color,
+        font=font,
         locale=locale,
         locales=locales,
     )
@@ -407,6 +412,7 @@ async def send_inactivity_warning(
     platform_name: str = _DEFAULT_PLATFORM_NAME,
     primary_color: str = _DEFAULT_PRIMARY_COLOR,
     secondary_color: str = _DEFAULT_SECONDARY_COLOR,
+    font: InstanceFont = FONT_DEFAULT,
     locale: SupportedLocale = DEFAULT_LOCALE,
 ) -> bool:
     """Returns whether the warning went out, so the caller only records it then."""
@@ -428,6 +434,7 @@ async def send_inactivity_warning(
         platform_name=platform_name,
         primary_color=primary_color,
         secondary_color=secondary_color,
+        font=font,
         locale=locale,
         locales=locales,
     )
@@ -440,6 +447,7 @@ def _build_login_message(
     platform_name: str = _DEFAULT_PLATFORM_NAME,
     primary_color: str = _DEFAULT_PRIMARY_COLOR,
     secondary_color: str = _DEFAULT_SECONDARY_COLOR,
+    font: InstanceFont = FONT_DEFAULT,
     locale: SupportedLocale = DEFAULT_LOCALE,
     locales: LocalesSettings = DEFAULT_LOCALES_SETTINGS,
 ) -> EmailMessage:
@@ -459,6 +467,7 @@ def _build_login_message(
         primary_color=primary_color,
         secondary_color=secondary_color,
         canvas_color=canvas_color,
+        font_family=FONT_STACKS[font],
         footer=html_copy["footer"],
         content=_LOGIN_CONTENT.format(
             code=safe_code,
@@ -484,6 +493,7 @@ def _build_invite_message(
     platform_name: str = _DEFAULT_PLATFORM_NAME,
     primary_color: str = _DEFAULT_PRIMARY_COLOR,
     secondary_color: str = _DEFAULT_SECONDARY_COLOR,
+    font: InstanceFont = FONT_DEFAULT,
     locale: SupportedLocale = DEFAULT_LOCALE,
     locales: LocalesSettings = DEFAULT_LOCALES_SETTINGS,
 ) -> EmailMessage:
@@ -503,6 +513,7 @@ def _build_invite_message(
         primary_color=primary_color,
         secondary_color=secondary_color,
         canvas_color=canvas_color,
+        font_family=FONT_STACKS[font],
         footer=html_copy["footer"],
         content=_INVITE_CONTENT.format(
             link=safe_link,
@@ -533,6 +544,7 @@ def _build_inactivity_message(
     platform_name: str = _DEFAULT_PLATFORM_NAME,
     primary_color: str = _DEFAULT_PRIMARY_COLOR,
     secondary_color: str = _DEFAULT_SECONDARY_COLOR,
+    font: InstanceFont = FONT_DEFAULT,
     locale: SupportedLocale = DEFAULT_LOCALE,
     locales: LocalesSettings = DEFAULT_LOCALES_SETTINGS,
 ) -> EmailMessage:
@@ -557,6 +569,7 @@ def _build_inactivity_message(
         primary_color=primary_color,
         secondary_color=secondary_color,
         canvas_color=canvas_color,
+        font_family=FONT_STACKS[font],
         footer=html_copy["footer"],
         content=_INACTIVITY_CONTENT.format(
             link=escape(link, quote=True),

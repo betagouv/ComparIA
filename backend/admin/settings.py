@@ -60,6 +60,8 @@ def _to_app_settings_public(row: AppSettings) -> AppSettingsPublic:
         primary_color_dark=row.primary_color_dark,
         secondary_color_light=row.secondary_color_light,
         secondary_color_dark=row.secondary_color_dark,
+        heading_font=row.heading_font,
+        text_font=row.text_font,
         homepage_url=row.homepage_url,
         home_title=row.home_title,
         home_prompt_placeholder=row.home_prompt_placeholder,
