@@ -72,6 +72,16 @@ def decision_api_key(
     return None if api_base else settings.OPENROUTER_API_KEY or None
 
 
+def forget_key_on_new_address(patch: dict, stored_base: str | None) -> dict:
+    """A key belongs to the address it was typed for. When a save moves the
+    check to another address without a new key, drop the stored one rather
+    than send it to the new provider."""
+    moved = "api_base" in patch and (patch["api_base"] or None) != (stored_base or None)
+    if moved and "api_key" not in patch:
+        return patch | {"api_key": None}
+    return patch
+
+
 @redis_cache(REDIS_PROMPT_CHECK_KEY)
 async def get_prompt_check() -> PromptCheck:
     if not settings.COMPARIA_DB_URI:
@@ -86,6 +96,7 @@ async def update_prompt_check(patch: dict, updated_by: uuid.UUID) -> PromptCheck
         if not row:
             row = PromptCheck(id=1, criteria=[dict(c) for c in DEFAULT_CRITERIA])
 
+        patch = forget_key_on_new_address(patch, row.api_base)
         for key, value in patch.items():
             setattr(row, key, value)
         row.updated_at = datetime.now()

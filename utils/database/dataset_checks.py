@@ -5,7 +5,11 @@ from typing import NamedTuple
 from backend.config import settings
 from utils.database.encrypted import UnreadableSecret
 from utils.database.models.dataset_check import DEFAULT_CRITERIA, DatasetCheck
-from utils.database.prompt_checks import decision_api_key, get_prompt_check
+from utils.database.prompt_checks import (
+    decision_api_key,
+    forget_key_on_new_address,
+    get_prompt_check,
+)
 from utils.database.session import get_session
 
 # Used before the migration has run and when there is no database at all.
@@ -25,6 +29,7 @@ async def update_dataset_check(patch: dict, updated_by: uuid.UUID) -> DatasetChe
         if not row:
             row = DatasetCheck(id=1, criteria=[dict(c) for c in DEFAULT_CRITERIA])
 
+        patch = forget_key_on_new_address(patch, row.api_base)
         for key, value in patch.items():
             setattr(row, key, value)
         row.updated_at = datetime.now()
