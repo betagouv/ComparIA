@@ -277,6 +277,46 @@ def test_a_typed_key_replaces_the_stored_one(
     assert db.row.api_key == "sk-new"
 
 
+EDEN = "https://api.edenai.run/v3"
+
+
+@pytest.mark.parametrize(("stored", "sent"), [(None, EDEN), (EDEN, None)])
+def test_a_new_address_without_a_key_drops_the_stored_one(
+    db: FakeSession,
+    invalidations: list[str],
+    stored: str | None,
+    sent: str | None,
+) -> None:
+    """The key typed for one provider never goes to another."""
+    db.row.api_base, db.row.api_key = stored, "sk-stored"
+
+    result = put_check(api_base=sent)
+
+    assert db.row.api_base == sent
+    assert db.row.api_key is None
+    assert result.has_api_key is False
+
+
+def test_a_new_address_takes_the_key_typed_with_it(
+    db: FakeSession, invalidations: list[str]
+) -> None:
+    db.row.api_key = "sk-stored"
+
+    put_check(api_base=EDEN, api_key="eden-key")
+
+    assert db.row.api_key == "eden-key"
+
+
+def test_the_same_address_keeps_the_key(
+    db: FakeSession, invalidations: list[str]
+) -> None:
+    db.row.api_base, db.row.api_key = EDEN, "eden-key"
+
+    put_check(api_base=EDEN)
+
+    assert db.row.api_key == "eden-key"
+
+
 def test_removing_the_key_falls_back_to_the_environment(
     db: FakeSession, invalidations: list[str]
 ) -> None:

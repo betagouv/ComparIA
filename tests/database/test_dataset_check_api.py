@@ -181,3 +181,28 @@ def test_trying_without_a_model_says_so(db, decider):
     result = asyncio.run(api.try_dataset_check(api.DatasetCheckTryBody(text="hi")))
     assert result.message == api.NO_MODEL_MESSAGE
     assert decider == []
+
+
+def test_a_new_address_without_a_key_drops_the_stored_one(db):
+    put({"model": "x", "api_base": EDEN, "api_key": "", "criteria": DEFAULT_CRITERIA})
+    assert db.row.api_base == EDEN
+    assert db.row.api_key is None
+
+
+def test_a_new_address_takes_the_key_typed_with_it(db):
+    put(
+        {
+            "model": "x",
+            "api_base": EDEN,
+            "api_key": "eden-key",
+            "criteria": DEFAULT_CRITERIA,
+        }
+    )
+    assert db.row.api_key == "eden-key"
+
+
+def test_leaving_an_address_drops_its_key(db, monkeypatch):
+    follow_prompt_check(monkeypatch)
+    db.row.api_base, db.row.api_key = EDEN, "eden-key"
+    put({"model": "x", "api_base": None, "criteria": DEFAULT_CRITERIA})
+    assert db.row.api_key is None
