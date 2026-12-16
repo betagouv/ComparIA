@@ -25,6 +25,7 @@ from utils.database.prompt_checks import (
     UNHEALTHY_AFTER_FAILURES,
     decision_api_key,
     get_consecutive_failures,
+    get_consecutive_refusals,
     get_prompt_check,
     get_prompt_check_stats,
     get_warnings_shown,
@@ -40,7 +41,9 @@ router = APIRouter(prefix="/prompt-check", tags=["prompt-check"])
 
 
 def _to_prompt_check_status(row: PromptCheck) -> PromptCheckStatus:
-    failures = get_consecutive_failures()
+    # A provider that refuses every message blocks them all just as surely
+    # as one that does not answer, so both streaks count.
+    failures = max(get_consecutive_failures(), get_consecutive_refusals())
     key_rejected = is_key_rejected()
     out_of_credits = is_out_of_credits()
     return PromptCheckStatus(
