@@ -100,6 +100,10 @@ REDIS_CHECK_KEY_REJECTED_KEY: Final[str] = (
 REDIS_CHECK_NO_CREDITS_KEY: Final[str] = (
     f"{REDIS_INSTANCE_PREFIX}prompt_check_no_credits"
 )
+# Messages the provider refused in a row, cleared by the next call that works.
+# A provider that refuses everything shows on the admin panel without ever
+# pausing the check, which a few crafted messages could otherwise do.
+REDIS_CHECK_REFUSALS_KEY: Final[str] = f"{REDIS_INSTANCE_PREFIX}prompt_check_refusals"
 # Warnings a session sent anyway, in a rolling hour.
 REDIS_SENT_WARNINGS_KEY: Final[str] = (
     f"{REDIS_INSTANCE_PREFIX}prompt_check_sent_warnings:{{session}}"
