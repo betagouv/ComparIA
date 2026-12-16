@@ -1265,3 +1265,54 @@ def test_refusals_caused_by_the_message_never_pause_the_check():
 
 def test_a_chat_call_and_its_retry_fit_in_the_deadline():
     assert 2 * checks.CHAT_DECISION_TIMEOUT < checks.CHECK_DEADLINE
+
+
+@pytest.mark.parametrize(
+    "chat",
+    [
+        pytest.param(lambda: FakeChat(statuses=[403]), id="guardrail"),
+        pytest.param(lambda: FakeChat(content="I cannot help with that."), id="prose"),
+    ],
+)
+def test_a_message_the_provider_refuses_is_refused_even_when_optional(chat):
+    """Nothing says a refused message is safe, so it never reaches the models."""
+    result = run_on_chat_api(optional(config(criminal=(0.5, "block"))), chat())
+    assert result.decision == "error"
+    assert result.block_message == checks.UNAVAILABLE_MESSAGE
+
+
+def test_refused_messages_never_pause_the_check_but_are_counted():
+    """Else a few crafted messages would switch the check off for everyone."""
+    redis = FakeRedis()
+    for _ in range(checks.OUTAGE_AFTER_FAILURES + 2):
+        run_on_chat_api(
+            config(criminal=(0.5, "block")), FakeChat(statuses=[403]), redis
+        )
+    assert not redis.exists(checks.REDIS_CHECK_PAUSED_KEY)
+    assert checks.REDIS_CHECK_FAILURES_KEY not in redis.store
+    assert redis.store[checks.REDIS_CHECK_REFUSALS_KEY] == (
+        checks.OUTAGE_AFTER_FAILURES + 2
+    )
+
+    run_on_chat_api(config(criminal=(0.5, "block")), FakeChat(), redis)
+    assert checks.REDIS_CHECK_REFUSALS_KEY not in redis.store
+
+
+def test_a_403_from_openrouter_is_still_a_refused_key():
+    redis = FakeRedis()
+    result, _ = run(
+        optional(config(criminal=(0.5, "block"))), statuses=[403], redis=redis
+    )
+    assert result.block_message is None
+    assert redis.exists(checks.REDIS_CHECK_KEY_REJECTED_KEY)
+    assert checks.REDIS_CHECK_REFUSALS_KEY not in redis.store
+
+
+def test_web_results_the_provider_refuses_are_dropped_even_when_optional():
+    pages = [SimpleNamespace(url="https://a.example", content="Paris")]
+    check = optional(config(jailbreaking=(0.5, "block")))
+    check.api_base, check.api_key = EDEN, "eden-key"
+    with arena(check) as fake:
+        fake.handler = FakeChat(statuses=[403]).handler
+        kept = asyncio.run(checks.drop_flagged_results(pages))
+    assert kept == []

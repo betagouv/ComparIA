@@ -60,6 +60,7 @@ from utils.storage.redis import (
     REDIS_CHECK_KEY_REJECTED_KEY,
     REDIS_CHECK_NO_CREDITS_KEY,
     REDIS_CHECK_PAUSED_KEY,
+    REDIS_CHECK_REFUSALS_KEY,
     REDIS_CHECK_SCORES_KEY,
     REDIS_CHECK_WARNING_TOKEN_KEY,
     REDIS_CHECK_WARNINGS_KEY,
@@ -643,6 +644,7 @@ def _count_failure(failed: bool) -> bool:
         client = get_redis_client()
         if not failed:
             client.delete(REDIS_CHECK_FAILURES_KEY)
+            client.delete(REDIS_CHECK_REFUSALS_KEY)
             client.delete(REDIS_CHECK_KEY_REJECTED_KEY)
             client.delete(REDIS_CHECK_NO_CREDITS_KEY)
             return False
@@ -660,6 +662,14 @@ def _count_failure(failed: bool) -> bool:
     except Exception as e:
         logger.error(f"[CHECKS] Error updating failure count: {e}")
         return False
+
+
+def _count_refusal() -> None:
+    """Read back by `utils.database.prompt_checks.get_consecutive_refusals`."""
+    try:
+        get_redis_client().incr(REDIS_CHECK_REFUSALS_KEY)
+    except Exception as e:
+        logger.error(f"[CHECKS] Error updating refusal count: {e}")
 
 
 def _flag(key: str) -> None:
@@ -852,10 +862,20 @@ async def run_prompt_check(
                 _flag(REDIS_CHECK_KEY_REJECTED_KEY)
             elif status_code == NO_CREDITS_STATUS:
                 _flag(REDIS_CHECK_NO_CREDITS_KEY)
+            elif caused_by_message(e, check.api_base):
+                # The provider's own filter, or a model that would not score
+                # it: either way nothing says the message is safe, so it is
+                # refused, required or not.
+                _count_refusal()
+                return PromptCheckResult(
+                    decision="error",
+                    model=check.model,
+                    latency_ms=latency_ms,
+                    message=UNAVAILABLE_MESSAGE,
+                )
             elif (
                 status_code != 429
                 and not isinstance(e, CheckOverloaded)
-                and not caused_by_message(e, check.api_base)
                 and _count_failure(failed=True)
             ):
                 return PromptCheckResult(
@@ -902,8 +922,8 @@ async def drop_flagged_results(
     instruct the model is a prompt injection the user never had to type. They
     arrive already cut by `keep_search_results`, so all the models will read is
     scored. If they cannot be scored they are all dropped and the prompt goes
-    without them, unless the check is not `required`; they are kept unchecked
-    while the model counts as down.
+    without them, unless the check is not `required` and the provider did not
+    refuse them; they are kept unchecked while the model counts as down.
 
     They share the calls of the prompts: past MAX_CHECK_CALLS, the results
     left are dropped unread rather than delay the prompts of everyone else.
@@ -929,7 +949,7 @@ async def drop_flagged_results(
             [i for inputs in per_result for i in inputs], check, api_key
         )
     except Exception as e:
-        if not check.required:
+        if not check.required and not caused_by_message(e, check.api_base):
             logger.error(f"[CHECKS] Web search results not checked, kept: {e}")
             return results
         logger.error(f"[CHECKS] Web search results not checked, dropped: {e}")
