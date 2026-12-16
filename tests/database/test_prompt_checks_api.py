@@ -147,6 +147,29 @@ def test_a_working_check_reads_as_healthy(
     assert status.consecutive_failures == 0
 
 
+def test_a_provider_refusing_every_message_reads_as_unhealthy(
+    db: FakeSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refusals never pause the check, so the panel is the only place a
+    provider turning everything down shows up."""
+
+    async def get_prompt_check():
+        return seeded_row()
+
+    monkeypatch.setattr(pc_admin_module, "get_prompt_check", get_prompt_check)
+    monkeypatch.setattr(pc_admin_module, "get_consecutive_failures", lambda: 0)
+    monkeypatch.setattr(
+        pc_admin_module,
+        "get_consecutive_refusals",
+        lambda: prompt_checks_module.UNHEALTHY_AFTER_FAILURES,
+    )
+
+    status = asyncio.run(pc_admin_module.read_prompt_check())
+
+    assert status.healthy is False
+    assert status.consecutive_failures == prompt_checks_module.UNHEALTHY_AFTER_FAILURES
+
+
 def test_a_rejected_key_reads_as_unhealthy(
     db: FakeSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:

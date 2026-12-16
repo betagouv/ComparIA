@@ -17,6 +17,7 @@ from utils.storage.redis import (
     REDIS_CHECK_FAILURES_KEY,
     REDIS_CHECK_KEY_REJECTED_KEY,
     REDIS_CHECK_NO_CREDITS_KEY,
+    REDIS_CHECK_REFUSALS_KEY,
     REDIS_CHECK_WARNINGS_KEY,
     REDIS_PROMPT_CHECK_KEY,
     get_redis_client,
@@ -146,6 +147,10 @@ def get_warnings_shown() -> int:
 
 def get_consecutive_failures() -> int:
     return _read_counter(REDIS_CHECK_FAILURES_KEY, "consecutive failures")
+
+
+def get_consecutive_refusals() -> int:
+    return _read_counter(REDIS_CHECK_REFUSALS_KEY, "consecutive refusals")
 
 
 def is_key_rejected() -> bool:
