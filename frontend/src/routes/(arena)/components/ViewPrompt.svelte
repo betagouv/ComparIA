@@ -64,10 +64,42 @@
   const modeInfos = getModeInfos()
   const selectedMode = $derived(modeInfos.find((item) => item.value === mode.value)!)
 
+  // Links can preselect models (?vs=model-a,model-b) and carry the question
+  // (?prompt=…): the landing page sends visitors here with the one they typed
+  // there. That question goes out at once, as if they had pressed Send: past the
+  // terms if they still have to accept them, and the prompt checks as usual.
   onMount(() => {
-    const vsParam = page.url.searchParams.get('vs')
-    if (!vsParam) return
+    const vsParam = page.url.searchParams.get('vs') || null
+    const promptParam = page.url.searchParams.get('prompt')?.trim()
+    if (vsParam === null && promptParam === undefined) return
 
+    if (vsParam !== null) preselectModels(vsParam)
+    if (promptParam) prompt = promptParam
+
+    void (async () => {
+      // Drop both from the address bar, so a reload or a shared link does not
+      // carry them, and the question does not stay in the browser history.
+      const params = new SvelteURLSearchParams(page.url.searchParams)
+      params.delete('vs')
+      params.delete('prompt')
+      const qs = params.toString()
+      const path = withoutInstancePath(page.url.pathname)
+      // keepFocus: a navigation moves focus back to the page, out of the question.
+      await goto(qs ? resolve(`${path}?${qs}`) : resolve(path), {
+        replaceState: true,
+        keepFocus: true
+      })
+
+      if (!promptParam) return
+      // In the question, so that closing the terms without accepting them
+      // leaves the visitor there, ready to send it themselves.
+      promptEl?.focus()
+      promptEl?.setSelectionRange(prompt.length, prompt.length)
+      await onPromptSubmit()
+    })()
+  })
+
+  function preselectModels(vsParam: string) {
     const humanIdToModel = new Map(
       models.filter((llm) => selectableIds.has(llm.id)).map((llm) => [llm.human_id, llm.id!])
     )
@@ -88,13 +120,7 @@
       mode.value = 'random'
       modelsSelection.value = []
     }
-
-    const params = new SvelteURLSearchParams(page.url.searchParams)
-    params.delete('vs')
-    const qs = params.toString()
-    const path = withoutInstancePath(page.url.pathname)
-    goto(qs ? resolve(`${path}?${qs}`) : resolve(path), { replaceState: true })
-  })
+  }
 
   function selectPartialText(start?: number, end?: number): void {
     if (promptEl) {
