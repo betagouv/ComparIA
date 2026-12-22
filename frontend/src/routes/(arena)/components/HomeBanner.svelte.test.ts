@@ -6,7 +6,8 @@ const auth = {
   config: {
     default_locale: 'en',
     enabled_locales: ['en', 'fr'],
-    home_banner: {} as Record<string, string>
+    home_banner: {} as Record<string, string>,
+    home_banner_style: 'warning'
   }
 }
 
@@ -15,6 +16,7 @@ vi.mock('$lib/authContext.svelte', () => ({ getAuthContext: () => auth }))
 describe('HomeBanner', () => {
   beforeEach(() => {
     auth.config.home_banner = {}
+    auth.config.home_banner_style = 'warning'
   })
 
   it('shows the banner written for the current locale, bold included', () => {
@@ -34,6 +36,18 @@ describe('HomeBanner', () => {
     const { getByRole } = render(HomeBanner)
 
     expect(getByRole('note').textContent).toContain('Awareness tool.')
+  })
+
+  it('keeps the alert icon for warnings only', () => {
+    auth.config.home_banner = { en: 'Awareness tool.' }
+    const warning = render(HomeBanner)
+    expect(warning.container.querySelector('.fr-icon-error-warning-line')).not.toBeNull()
+    warning.unmount()
+
+    auth.config.home_banner_style = 'info'
+    const info = render(HomeBanner)
+    expect(info.getByRole('note').textContent).toContain('Awareness tool.')
+    expect(info.container.querySelector('.fr-icon-error-warning-line')).toBeNull()
   })
 
   it('shows nothing when the instance wrote no banner', () => {
