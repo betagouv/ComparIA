@@ -9,6 +9,7 @@ on:
       - staging
       - prod/fr
       - prod/da
+      - prod/dk
 
 jobs:
   build-and-push:
@@ -35,7 +36,7 @@ jobs:
       - name: Name the images
         run: |
           # The image tag carries the channel and the run, not the commit alone:
-          # staging, prod/fr and prod/da are often at the same commit, and a tag
+          # staging and the prod/<code> branches are often at the same commit, and a tag
           # shared by their builds is moved by each push, so the pods of one
           # Instance end up on different builds (different asset hashes).
           echo "IMAGE_TAG=${GITHUB_SHA}-${GITHUB_REF_NAME//\//-}-${{ github.run_number }}" >> "$GITHUB_ENV"
@@ -47,7 +48,7 @@ jobs:
       - name: Package and push the chart
         run: |
           # One channel per branch: the Instance of the branch follows the newest
-          # chart whose version ends with its channel (staging, prod-fr, prod-da).
+          # chart whose version ends with its channel (staging, prod-fr, prod-da, prod-dk).
           # The run number is shared by the branches, so versions stay unique.
           channel="${GITHUB_REF_NAME//\//-}"
           version="0.2.${{ github.run_number }}-${channel}"
