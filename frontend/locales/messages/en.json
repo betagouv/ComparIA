@@ -706,6 +706,15 @@
                     "secondaryLight": "Secondary color (light theme)",
                     "title": "Platform colors"
                 },
+                "fonts": {
+                    "heading": "Heading font",
+                    "hint": "Used on the arena, the sign-in page and in emails. The back office keeps Marianne.",
+                    "marianne": "Marianne is reserved for French state services.",
+                    "sampleHeading": "Which model answers best?",
+                    "sampleText": "Ask a question, compare two anonymous answers and vote for the one you prefer.",
+                    "text": "Text font",
+                    "title": "Fonts"
+                },
                 "home": {
                     "bannerHint": "Shown at the top of the home page. Leave empty to show none. **Text** for bold, [text](https://…) for a link.",
                     "bannerLabel": "Warning banner",

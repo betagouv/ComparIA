@@ -14,6 +14,7 @@
     UnauthorizedError,
     isTotpSetupRequired
   } from '$lib/fastapi-client'
+  import { createFontCss } from '$lib/fonts'
   import { setVotesContext } from '$lib/global.svelte'
   import { useToast } from '$lib/helpers/useToast.svelte'
   import { provideLegalLinksContext } from '$lib/informational-pages.svelte'
@@ -38,6 +39,12 @@
   // svelte-ignore state_referenced_locally
   const auth = setAuthContext(data.auth)
   let brandThemeStyle = $derived(createBrandThemeStyle(auth.config))
+  // The back office keeps Marianne whatever font the arena uses.
+  let fontStyle = $derived(
+    page.route.id?.startsWith('/(admin)')
+      ? ''
+      : `<style id="instance-fonts">${createFontCss(auth.config)}</style>`
+  )
 
   // Before the survey context, which reads the cohort to leave pix visitors out.
   setCohortContext()
@@ -88,6 +95,7 @@
 
 <svelte:head>
   {@html brandThemeStyle}
+  {@html fontStyle}
 </svelte:head>
 
 <svelte:window on:unhandledrejection={handleError} />

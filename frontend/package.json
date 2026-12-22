@@ -62,6 +62,11 @@
     "vitest": "^5.0.2"
   },
   "dependencies": {
+    "@fontsource/aleo": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/source-sans-3": "^5.3.2",
     "@gouvfr/dsfr": "^1.15.4",
     "amuchina": "^1.0.12",
     "d3": "^7.9.0",

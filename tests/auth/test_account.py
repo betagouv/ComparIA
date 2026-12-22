@@ -166,6 +166,8 @@ def test_public_config_carries_the_deployment_url():
             primary_color_dark="#8585F6",
             secondary_color_light="#6A6AF4",
             secondary_color_dark="#CACAFB",
+            heading_font="inter",
+            text_font="inter",
             homepage_url=None,
             home_title={},
             home_prompt_placeholder={},

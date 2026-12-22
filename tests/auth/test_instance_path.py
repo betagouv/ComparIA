@@ -388,6 +388,7 @@ def test_invitation_links_keep_the_instance_path():
             platform_name="Arène de test",
             primary_color_light="#000091",
             secondary_color_light="#6A6AF4",
+            text_font="inter",
             default_locale="fr",
         )
 
@@ -450,6 +451,8 @@ def test_the_platform_url_keeps_the_instance_path():
             primary_color_dark="#8585F6",
             secondary_color_light="#6A6AF4",
             secondary_color_dark="#CACAFB",
+            heading_font="inter",
+            text_font="inter",
             homepage_url=None,
             home_title={},
             home_prompt_placeholder={},

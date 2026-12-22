@@ -109,6 +109,7 @@ def _settings_row():
         platform_name="Test",
         primary_color_light="#000091",
         secondary_color_light="#6A6AF4",
+        text_font="inter",
         default_locale="fr",
     )
 

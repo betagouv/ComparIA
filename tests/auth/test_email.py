@@ -111,3 +111,10 @@ def test_messages_follow_the_requested_locale_and_fall_back_to_default():
     assert french["Subject"] == "Vous êtes invité·e sur Compar:IA"
     assert "24&nbsp;heures" in _parts(french)["text/html"]
     assert unknown["Subject"] == "Your sign-in code — Compar:IA"
+
+
+def test_message_names_the_instance_text_font_then_arial():
+    html = _parts(_build_login_message("123456", font="source_sans_3"))["text/html"]
+
+    assert "font-family: 'Source Sans 3', Arial, Helvetica, sans-serif;" in html
+    assert "Marianne" not in html

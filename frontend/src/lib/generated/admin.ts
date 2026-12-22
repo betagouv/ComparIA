@@ -317,6 +317,8 @@ export interface AppSettingsPatch {
   primary_color_dark?: string | null;
   secondary_color_light?: string | null;
   secondary_color_dark?: string | null;
+  heading_font?: ("marianne" | "inter" | "source_sans_3" | "atkinson_hyperlegible" | "lora" | "aleo") | null;
+  text_font?: ("marianne" | "inter" | "source_sans_3" | "atkinson_hyperlegible" | "lora" | "aleo") | null;
   homepage_url?: string | null;
   home_title?: TranslatableAnnotatedStrStringConstraints | null;
   home_prompt_placeholder?: TranslatableAnnotatedStrStringConstraints | null;
@@ -357,6 +359,8 @@ export interface AppSettingsPublic {
   primary_color_dark: string;
   secondary_color_light: string;
   secondary_color_dark: string;
+  heading_font: "marianne" | "inter" | "source_sans_3" | "atkinson_hyperlegible" | "lora" | "aleo";
+  text_font: "marianne" | "inter" | "source_sans_3" | "atkinson_hyperlegible" | "lora" | "aleo";
   homepage_url: string | null;
   home_title: {
     [k: string]: string;
