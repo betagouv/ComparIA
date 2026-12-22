@@ -172,6 +172,7 @@ def test_public_config_carries_the_deployment_url():
             home_title={},
             home_prompt_placeholder={},
             home_banner={},
+            home_banner_style="warning",
             logo=None,
             logo_version=None,
             cookie_banner_enabled=False,

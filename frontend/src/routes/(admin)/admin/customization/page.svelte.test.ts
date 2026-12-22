@@ -55,6 +55,7 @@ const settings = (votesObjective: number): AppSettingsPublic => ({
   home_title: { fr: 'Posez votre question' },
   home_prompt_placeholder: {},
   home_banner: {},
+  home_banner_style: 'warning',
   publish_frequency: 'off',
   publish_hour: 3,
   publish_timezone: 'UTC',
@@ -140,6 +141,19 @@ describe('admin customization page', () => {
       home_title: { fr: 'Posez votre question' },
       home_prompt_placeholder: { en: 'Ask your health question' }
     })
+  })
+
+  it('sends the chosen banner style on save', async () => {
+    const { container } = renderPage()
+    const info = container.querySelector<HTMLInputElement>('#home_banner_style-info')!
+    expect(container.querySelector<HTMLInputElement>('#home_banner_style-warning')!.checked).toBe(
+      true
+    )
+
+    await fireEvent.click(info)
+    await fireEvent.submit(info.closest('form')!)
+
+    expect(await lastRequestBody()).toMatchObject({ home_banner_style: 'info' })
   })
 
   it('stops the home texts at the length the backend accepts', () => {

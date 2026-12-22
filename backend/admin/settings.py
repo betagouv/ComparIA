@@ -66,6 +66,7 @@ def _to_app_settings_public(row: AppSettings) -> AppSettingsPublic:
         home_title=row.home_title,
         home_prompt_placeholder=row.home_prompt_placeholder,
         home_banner=row.home_banner,
+        home_banner_style=row.home_banner_style,
         publish_frequency=row.publish_frequency,
         publish_hour=row.publish_hour,
         publish_timezone=row.publish_timezone,

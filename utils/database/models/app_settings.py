@@ -172,8 +172,10 @@ def _normalize_matomo_site_id(value: object) -> str | None:
 # One arena home text, in one locale. Long enough for a sentence, short
 # enough to stay a heading.
 HomeText = Annotated[str, StringConstraints(max_length=200)]
-# The warning strip above the home, inline Markdown: a few sentences at most.
+# The banner above the home, inline Markdown: a few sentences at most.
 HomeBanner = Annotated[str, StringConstraints(max_length=1000)]
+# 'info' is a card in the brand colours, 'warning' a strip in the alert ones.
+HomeBannerStyle = Literal["info", "warning"]
 
 
 class AppSettings(SQLModel, table=True):
@@ -233,6 +235,7 @@ class AppSettings(SQLModel, table=True):
     home_prompt_placeholder: Annotated[TranslatableRaw[str], Field(sa_type=JSONB)] = {}
     # No built-in text: with no locale written, the home shows no banner.
     home_banner: Annotated[TranslatableRaw[str], Field(sa_type=JSONB)] = {}
+    home_banner_style: Annotated[HomeBannerStyle, Field(sa_type=String)] = "warning"
     # When the publish run fires. 'off' until an instance asks for one.
     publish_frequency: Annotated[PublishFrequency, Field(sa_type=String)] = "off"
     publish_hour: int = Field(default=3)
@@ -303,6 +306,7 @@ class AppSettingsPublic(SQLModel):
     home_title: TranslatableRaw[str]
     home_prompt_placeholder: TranslatableRaw[str]
     home_banner: TranslatableRaw[str]
+    home_banner_style: HomeBannerStyle
     publish_frequency: PublishFrequency
     publish_hour: int
     publish_timezone: str
@@ -350,6 +354,7 @@ class AppSettingsPatch(SQLModel):
     home_title: Translatable[HomeText] | None = None
     home_prompt_placeholder: Translatable[HomeText] | None = None
     home_banner: Translatable[HomeBanner] | None = None
+    home_banner_style: HomeBannerStyle | None = None
     enabled_locales: list[SupportedLocale] | None = None
     default_locale: SupportedLocale | None = None
     publish_frequency: PublishFrequency | None = None
@@ -427,10 +432,11 @@ class AppSettingsPatch(SQLModel):
         "cookie_banner_enabled",
         "heading_font",
         "text_font",
+        "home_banner_style",
         mode="before",
     )
     @classmethod
-    def switch_not_null(cls, value: object, info: ValidationInfo) -> object:
+    def choice_not_null(cls, value: object, info: ValidationInfo) -> object:
         if value is None:
             raise ValueError(f"{info.field_name} cannot be null")
         return value

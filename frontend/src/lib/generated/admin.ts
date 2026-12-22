@@ -323,6 +323,7 @@ export interface AppSettingsPatch {
   home_title?: TranslatableAnnotatedStrStringConstraints | null;
   home_prompt_placeholder?: TranslatableAnnotatedStrStringConstraints | null;
   home_banner?: TranslatableAnnotatedStrStringConstraints1 | null;
+  home_banner_style?: ("info" | "warning") | null;
   enabled_locales?: ("da" | "en" | "fr" | "it" | "lt" | "nb-NO" | "sv")[] | null;
   default_locale?: ("da" | "en" | "fr" | "it" | "lt" | "nb-NO" | "sv") | null;
   publish_frequency?: ("off" | "daily" | "weekly" | "monthly") | null;
@@ -371,6 +372,7 @@ export interface AppSettingsPublic {
   home_banner: {
     [k: string]: string;
   };
+  home_banner_style: "info" | "warning";
   publish_frequency: "off" | "daily" | "weekly" | "monthly";
   publish_hour: number;
   publish_timezone: string;

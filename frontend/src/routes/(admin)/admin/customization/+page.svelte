@@ -1,6 +1,6 @@
 <script lang="ts">
   import { asset } from '$app/paths'
-  import { Button } from '$components/dsfr'
+  import { Button, Segmented } from '$components/dsfr'
   import { FormColorInput, FormInput, FormSelect } from '$components/form'
   import Form from '$components/form/Form.svelte'
   import FormTranslate from '$components/form/FormTranslate.svelte'
@@ -31,6 +31,7 @@
     'home_title',
     'home_prompt_placeholder',
     'home_banner',
+    'home_banner_style',
     'primary_color_light',
     'primary_color_dark',
     'secondary_color_light',
@@ -68,6 +69,11 @@
     label,
     style: `font-family: ${family}`
   }))
+
+  const BANNER_STYLES = [
+    { value: 'info', label: m['admin.settings.customization.home.bannerStyle.info']() },
+    { value: 'warning', label: m['admin.settings.customization.home.bannerStyle.warning']() }
+  ] as const
 
   const auth = getAuthContext()
   const votes = getVotesContext()
@@ -256,6 +262,13 @@
           label: m['admin.settings.customization.home.bannerLabel'](),
           help: m['admin.settings.customization.home.bannerHint']()
         }}
+      />
+      <Segmented
+        id="home_banner_style"
+        legend={m['admin.settings.customization.home.bannerStyle.label']()}
+        options={[...BANNER_STYLES]}
+        size="sm"
+        bind:value={form.form.home_banner_style}
       />
     </fieldset>
 

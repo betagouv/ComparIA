@@ -27,6 +27,7 @@ export interface AuthConfig {
   home_banner: {
     [k: string]: string;
   };
+  home_banner_style: "info" | "warning";
   platform_url: string;
   has_custom_logo: boolean;
   logo_version: string | null;

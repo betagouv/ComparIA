@@ -457,6 +457,7 @@ def test_the_platform_url_keeps_the_instance_path():
             home_title={},
             home_prompt_placeholder={},
             home_banner={},
+            home_banner_style="warning",
             logo=None,
             logo_version=None,
             logo_content_type=None,

@@ -67,6 +67,13 @@ def test_banner_holds_a_few_sentences():
         AppSettingsPatch(home_banner={"fr": "a" * 1001})
 
 
+def test_banner_style_is_info_or_warning():
+    assert AppSettingsPatch(home_banner_style="info").home_banner_style == "info"
+    for value in ("alert", "", None):
+        with pytest.raises(ValidationError):
+            AppSettingsPatch(home_banner_style=value)
+
+
 def test_patch_stores_plain_dicts():
     patch = AppSettingsPatch(home_title={"fr": " Bonjour "}).model_dump(
         exclude_unset=True
