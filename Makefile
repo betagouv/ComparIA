@@ -1,4 +1,4 @@
-.PHONY: help install install-backend install-frontend test test-backend test-frontend test-dataset dev dev-redis dev-backend dev-frontend build-frontend db-generate-init-old db db-prd-local docker-app-up docker-app-down docker-app-logs clean redis keycloak keycloak-down models-doc up-fr down-fr logs-fr display-env-fr up-da down-da logs-da display-env-da dataset-export dataset-export-dry-run helm-lint helm-test
+.PHONY: help install install-backend install-frontend test test-backend test-frontend test-dataset dev dev-redis dev-backend dev-frontend build-frontend db-generate-init-old db db-prd-local docker-app-up docker-app-down docker-app-logs clean redis keycloak keycloak-down models-doc up-fr down-fr logs-fr display-env-fr dataset-export dataset-export-dry-run helm-lint helm-test
 
 # Variables
 PYTHON := python3
@@ -14,7 +14,6 @@ export COMPARIA_REDIS_HOST
 
 KEEPASS_DB ?= $(HOME)/comparia_dev.kdbx
 KEEPASS_GROUP_FR ?= instances/fr
-KEEPASS_GROUP_DA ?= instances/da
 
 help: ## Display this help
 	@echo "Available commands for compar:IA:"
@@ -138,23 +137,6 @@ logs-fr: ## Show logs for FR instance
 
 display-env-fr: ## Display env vars loaded from KeePass for FR instance
 	uv run --group devops python devops/keepassxc/load_env.py --db $(KEEPASS_DB) --group "$(KEEPASS_GROUP_FR)" --mask
-
-###################################
-# Instance da docker
-###################################
-
-up-da: ## Launch DA instance (frontend + backend + postgres + redis)
-	eval $$(uv run --group devops python devops/keepassxc/load_env.py --db $(KEEPASS_DB) --group "$(KEEPASS_GROUP_DA)") && \
-	docker compose -f devops/instances/da/app.compose.da.yml up -d --build
-
-down-da: ## Stop DA instance
-	docker compose -f devops/instances/da/app.compose.da.yml down
-
-logs-da: ## Show logs for DA instance
-	docker compose -f devops/instances/da/app.compose.da.yml logs -f
-
-display-env-da: ## Display env vars loaded from KeePass for DA instance
-	uv run --group devops python devops/keepassxc/load_env.py --db $(KEEPASS_DB) --group "$(KEEPASS_GROUP_DA)" --mask
 
 ###################################
 # Development with local code

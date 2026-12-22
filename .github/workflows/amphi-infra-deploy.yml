@@ -8,7 +8,6 @@ on:
     branches:
       - staging
       - prod/fr
-      - prod/da
       - prod/dk
 
 jobs:
@@ -48,7 +47,7 @@ jobs:
       - name: Package and push the chart
         run: |
           # One channel per branch: the Instance of the branch follows the newest
-          # chart whose version ends with its channel (staging, prod-fr, prod-da, prod-dk).
+          # chart whose version ends with its channel (staging, prod-fr, prod-dk).
           # The run number is shared by the branches, so versions stay unique.
           channel="${GITHUB_REF_NAME//\//-}"
           version="0.2.${{ github.run_number }}-${channel}"
