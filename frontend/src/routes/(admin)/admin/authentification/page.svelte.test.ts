@@ -36,6 +36,7 @@ const base: AppSettingsPublic = {
   home_title: {},
   home_prompt_placeholder: {},
   home_banner: {},
+  home_banner_style: 'warning',
   publish_frequency: 'off',
   publish_hour: 3,
   publish_timezone: 'UTC',

@@ -63,6 +63,7 @@ def _settings_row(**overrides):
         home_title={},
         home_prompt_placeholder={},
         home_banner={},
+        home_banner_style="warning",
         logo=None,
         logo_version=None,
         logo_content_type=None,

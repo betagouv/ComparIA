@@ -76,7 +76,7 @@ from backend.settings.legal import get_active_legal_document
 from backend.survey.services import signup_questions_answered
 from backend.utils.logos import logo_response
 from backend.utils.user import get_ip, ip_bucket
-from utils.database.models.app_settings import InstanceFont
+from utils.database.models.app_settings import HomeBannerStyle, InstanceFont
 from utils.database.models.auth import LegalDocument, NormalizedEmail, User
 from utils.database.models.utils import as_naive_utc
 from utils.database.settings import get_app_settings
@@ -115,6 +115,7 @@ class AuthConfig(BaseModel):
     home_title: TranslatableRaw[str]
     home_prompt_placeholder: TranslatableRaw[str]
     home_banner: TranslatableRaw[str]
+    home_banner_style: HomeBannerStyle
     platform_url: str
     has_custom_logo: bool
     # Goes in the logo URL, so the browser can keep the file for a year.
@@ -316,6 +317,7 @@ async def get_config() -> AuthConfig:
         home_title=app_settings.home_title,
         home_prompt_placeholder=app_settings.home_prompt_placeholder,
         home_banner=app_settings.home_banner,
+        home_banner_style=app_settings.home_banner_style,
         platform_url=settings.COMPARIA_APP_URL,
         has_custom_logo=app_settings.logo is not None,
         logo_version=app_settings.logo_version,
