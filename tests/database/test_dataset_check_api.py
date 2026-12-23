@@ -116,15 +116,33 @@ def test_a_blank_key_keeps_the_stored_one(db):
     assert db.row.updated_by == ADMIN.id
 
 
-def test_removing_the_key_falls_back_to_the_prompt_check(db, monkeypatch):
+EDEN = "https://api.edenai.run/v3"
+
+
+def follow_prompt_check(monkeypatch, api_base=None):
     async def prompt_check():
-        return SimpleNamespace(api_key="arena-key")
+        return SimpleNamespace(api_base=api_base, api_key="arena-key")
 
     monkeypatch.setattr(dataset_checks, "get_prompt_check", prompt_check)
+
+
+def test_removing_the_key_falls_back_to_the_prompt_check(db, monkeypatch):
+    follow_prompt_check(monkeypatch, api_base=EDEN)
     public = asyncio.run(api.delete_dataset_check_api_key(ADMIN))
     assert not public.has_api_key
     assert not public.no_api_key
-    assert asyncio.run(dataset_checks.dataset_check_api_key(db.row)) == "arena-key"
+    assert asyncio.run(dataset_checks.dataset_check_api(db.row)) == (EDEN, "arena-key")
+
+
+def test_an_own_address_never_takes_the_prompt_check_key(db, monkeypatch):
+    """A key goes only to the address it was entered with."""
+    follow_prompt_check(monkeypatch)
+    monkeypatch.setattr(dataset_checks.settings, "OPENROUTER_API_KEY", "openrouter")
+    db.row.api_key, db.row.api_base = None, EDEN
+    assert asyncio.run(dataset_checks.dataset_check_api(db.row)) == (EDEN, None)
+
+    db.row.api_key = "eden-key"
+    assert asyncio.run(dataset_checks.dataset_check_api(db.row)) == (EDEN, "eden-key")
 
 
 def test_a_criterion_cannot_take_a_fixed_key():
@@ -163,3 +181,28 @@ def test_trying_without_a_model_says_so(db, decider):
     result = asyncio.run(api.try_dataset_check(api.DatasetCheckTryBody(text="hi")))
     assert result.message == api.NO_MODEL_MESSAGE
     assert decider == []
+
+
+def test_a_new_address_without_a_key_drops_the_stored_one(db):
+    put({"model": "x", "api_base": EDEN, "api_key": "", "criteria": DEFAULT_CRITERIA})
+    assert db.row.api_base == EDEN
+    assert db.row.api_key is None
+
+
+def test_a_new_address_takes_the_key_typed_with_it(db):
+    put(
+        {
+            "model": "x",
+            "api_base": EDEN,
+            "api_key": "eden-key",
+            "criteria": DEFAULT_CRITERIA,
+        }
+    )
+    assert db.row.api_key == "eden-key"
+
+
+def test_leaving_an_address_drops_its_key(db, monkeypatch):
+    follow_prompt_check(monkeypatch)
+    db.row.api_base, db.row.api_key = EDEN, "eden-key"
+    put({"model": "x", "api_base": None, "criteria": DEFAULT_CRITERIA})
+    assert db.row.api_key is None

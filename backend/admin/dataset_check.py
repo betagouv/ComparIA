@@ -3,7 +3,8 @@ import time
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from backend.arena.checks import CHUNK_CHARS
+from backend.admin.prompt_check import PromptCheckModel
+from backend.arena.checks import CHUNK_CHARS, list_decision_models
 from backend.auth.dependencies import RequiredAdmin
 from backend.utils.locale import get_locales_settings
 from utils.database.actions.llm_analyze import (
@@ -13,7 +14,7 @@ from utils.database.actions.llm_analyze import (
     update_from_scores,
 )
 from utils.database.dataset_checks import (
-    dataset_check_api_key,
+    dataset_check_api,
     get_dataset_check,
     update_dataset_check,
 )
@@ -39,13 +40,14 @@ CALL_FAILED_MESSAGE = "call_failed"
 
 async def _to_public(row: DatasetCheck) -> DatasetCheckPublic:
     return DatasetCheckPublic(
+        api_base=row.api_base,
         model=row.model,
         has_api_key=bool(row.api_key),
         description=row.description,
         criteria=row.typed_criteria,
         category_threshold=row.category_threshold,
         language_threshold=row.language_threshold,
-        no_api_key=not await dataset_check_api_key(row),
+        no_api_key=not (await dataset_check_api(row)).key,
         no_model=not row.model,
         updated_at=row.updated_at.isoformat(),
         updated_by=row.updated_by,
@@ -151,13 +153,13 @@ async def try_dataset_check(body: DatasetCheckTryBody) -> DatasetCheckTryResult:
             else body.language_threshold
         ),
     )
-    api_key = await dataset_check_api_key(stored)
+    api_base, api_key = await dataset_check_api(stored)
     if not check.model:
         return _failed(NO_MODEL_MESSAGE)
     if not api_key or isinstance(api_key, UnreadableSecret):
         return _failed(NO_API_KEY_MESSAGE)
 
-    analysis = analysis_for(check, api_key, await get_locales_settings())
+    analysis = analysis_for(check, api_key, await get_locales_settings(), api_base)
     started = time.monotonic()
     try:
         scores = await score_comparison(body.text, analysis)
@@ -184,3 +186,11 @@ async def try_dataset_check(body: DatasetCheckTryBody) -> DatasetCheckTryResult:
         scores=scores,
         latency_ms=latency_ms,
     )
+
+
+@router.get("/models", response_model=list[PromptCheckModel])
+async def read_dataset_check_models() -> list[PromptCheckModel]:
+    """The models at the address the analysis calls, its own or the prompt
+    check's."""
+    api = await dataset_check_api(await get_dataset_check())
+    return [PromptCheckModel(**model) for model in await list_decision_models(api.base)]

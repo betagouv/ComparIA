@@ -411,7 +411,7 @@
                 "warn": "Prévenir"
             },
             "apiKey": {
-                "removed": "Clé retirée. La vérification utilise désormais OPENROUTER_API_KEY."
+                "removed": "Clé retirée. La vérification utilise désormais la clé définie dans l'environnement."
             },
             "bench": {
                 "caption": "Note, seuil et résultat par critère",
@@ -431,7 +431,7 @@
                 "empty": "Écrivez un message avant de lancer le test.",
                 "errors": {
                     "call_failed": "L'appel au modèle a échoué : {error}",
-                    "no_api_key": "Aucune clé API OpenRouter n'est configurée : la vérification ne peut pas s'exécuter.",
+                    "no_api_key": "Aucune clé API n'est configurée : la vérification ne peut pas s'exécuter.",
                     "no_model": "Aucun modèle de décision n'est choisi : la vérification ne peut pas s'exécuter."
                 },
                 "ignored": "Non surveillée",
@@ -468,14 +468,14 @@
             },
             "health": {
                 "failures": "{count} échecs consécutifs",
-                "keyRejected": "OpenRouter refuse la clé",
-                "keyRejectedHint": "Tous les messages sont refusés tant que la clé n'est pas corrigée. Collez une clé OpenRouter valide ci-dessous.",
-                "keyRejectedHintOptional": "La vérification n'étant pas obligatoire, les messages passent sans être vérifiés tant que la clé n'est pas corrigée. Collez une clé OpenRouter valide ci-dessous.",
-                "noCredits": "OpenRouter n'a plus de crédits pour cette clé",
-                "noCreditsHint": "Tous les messages sont refusés tant que le compte ou la limite de la clé n'est pas rechargé. Ajoutez des crédits sur OpenRouter ou collez une autre clé ci-dessous.",
-                "noCreditsHintOptional": "La vérification n'étant pas obligatoire, les messages passent sans être vérifiés tant que le compte ou la limite de la clé n'est pas rechargé. Ajoutez des crédits sur OpenRouter ou collez une autre clé ci-dessous.",
+                "keyRejected": "Le fournisseur refuse la clé",
+                "keyRejectedHint": "Tous les messages sont refusés tant que la clé n'est pas corrigée. Collez une clé valide ci-dessous.",
+                "keyRejectedHintOptional": "La vérification n'étant pas obligatoire, les messages passent sans être vérifiés tant que la clé n'est pas corrigée. Collez une clé valide ci-dessous.",
+                "noCredits": "Le fournisseur n'a plus de crédits pour cette clé",
+                "noCreditsHint": "Tous les messages sont refusés tant que le compte ou la limite de la clé n'est pas rechargé. Ajoutez des crédits chez le fournisseur ou collez une autre clé ci-dessous.",
+                "noCreditsHintOptional": "La vérification n'étant pas obligatoire, les messages passent sans être vérifiés tant que le compte ou la limite de la clé n'est pas rechargé. Ajoutez des crédits chez le fournisseur ou collez une autre clé ci-dessous.",
                 "noKey": "Aucune clé API",
-                "noKeyHint": "Aucune clé n'est enregistrée ici et OPENROUTER_API_KEY n'est pas défini : la vérification ne tourne pas et les messages passent sans être vérifiés, même si elle est obligatoire. Collez une clé OpenRouter ci-dessous.",
+                "noKeyHint": "Aucune clé n'est enregistrée ici et, sur OpenRouter, OPENROUTER_API_KEY n'est pas définie : la vérification ne tourne pas et les messages passent sans être vérifiés, même si elle est obligatoire. Collez une clé ci-dessous.",
                 "noModel": "Aucun modèle de décision",
                 "noModelHint": "Choisissez un modèle de décision ci-dessous : tant qu'il n'y en a pas, la vérification ne tourne pas et les messages passent sans être vérifiés, même si elle est obligatoire.",
                 "unhealthy": "La vérification ne répond plus",
@@ -540,8 +540,8 @@
                 "criteriaEmpty": "Aucun critère : seuls les thèmes et les langues sont analysés.",
                 "formTitle": "Réglages de l'analyse",
                 "help": "Avant chaque publication, le modèle de décision lit chaque conversation, questions et réponses comprises. Il dit si elle contient des données personnelles ou du spam, et en donne les thèmes et les langues.",
-                "noKey": "Aucune clé OpenRouter",
-                "noKeyHint": "Ni ici, ni sur la vérification des messages, ni dans OPENROUTER_API_KEY : l'analyse ne peut pas tourner.",
+                "noKey": "Aucune clé API",
+                "noKeyHint": "Ni ici, ni sur la vérification des messages, ni dans l'environnement : l'analyse ne peut pas tourner.",
                 "noModel": "Aucun modèle de décision",
                 "noModelHint": "Rien n'est analysé, donc aucune nouvelle conversation n'est publiée. Choisissez un modèle ci-dessous.",
                 "reasons": {
@@ -1459,9 +1459,13 @@
             }
         },
         "dataset_check_upsert": {
+            "api_base": {
+                "help": "Une API compatible OpenAI, par exemple https://api.edenai.run/v3 pour Eden AI. Si la clé est vide aussi, l'analyse utilise l'adresse et la clé de la vérification des messages.",
+                "label": "Adresse de l'API"
+            },
             "api_key": {
-                "help": "Laissée vide, l'analyse utilise la clé de la vérification des messages, puis OPENROUTER_API_KEY.",
-                "label": "Clé API OpenRouter"
+                "help": "La clé de l'adresse de l'API. Si l'adresse est vide aussi, l'analyse utilise l'adresse et la clé de la vérification des messages.",
+                "label": "Clé API"
             },
             "category_threshold": {
                 "help": "Un thème est attribué à partir de ce score. Aucun atteint : « Other ».",
@@ -1506,14 +1510,18 @@
                 "label": "Seuil des langues"
             },
             "model": {
-                "help": "Un modèle de décision d'OpenRouter. Vide, aucune conversation n'est analysée ni publiée.",
+                "help": "Un modèle du fournisseur à l'adresse de l'API. Vide, aucune conversation n'est analysée ni publiée.",
                 "label": "Modèle de décision"
             }
         },
         "prompt_check_upsert": {
+            "api_base": {
+                "help": "Une API compatible OpenAI, par exemple https://api.edenai.run/v3 pour Eden AI. Laissée vide, la vérification utilise OpenRouter.",
+                "label": "Adresse de l'API"
+            },
             "api_key": {
-                "help": "Laissée vide, la vérification utilise OPENROUTER_API_KEY.",
-                "label": "Clé API OpenRouter"
+                "help": "La clé de l'adresse de l'API. Laissée vide sur OpenRouter, la vérification utilise OPENROUTER_API_KEY.",
+                "label": "Clé API"
             },
             "conversations_per_ip_per_hour": {
                 "help": "Sur une heure glissante, même quand la vérification est désactivée. Partagée par tous ceux qui sortent par la même IP (une école, un ministère) ; les cohortes partenaires (Pix) n'y sont pas soumises. 0 désactive la limite, vide revient à la valeur par défaut de l'instance.",
@@ -1534,7 +1542,7 @@
                 "label": "Vérification des messages"
             },
             "model": {
-                "help": "Un modèle de décision d'OpenRouter.",
+                "help": "Un modèle du fournisseur à l'adresse de l'API.",
                 "label": "Modèle de décision"
             },
             "PromptCheckCriterion": {
@@ -1566,7 +1574,7 @@
                 }
             },
             "required": {
-                "help": "Quand la vérification ne répond pas (délai dépassé, OpenRouter saturé, clé refusée), le message est refusé. Désactivée, il passe sans être vérifié. Dans les deux cas, après plusieurs échecs d'OpenRouter d'affilée, les messages passent sans vérification une minute à la fois.",
+                "help": "Quand la vérification ne répond pas (délai dépassé, fournisseur saturé, clé refusée), le message est refusé. Désactivée, il passe sans être vérifié. Dans les deux cas, après plusieurs échecs du fournisseur d'affilée, les messages passent sans vérification une minute à la fois.",
                 "label": "Vérification obligatoire"
             }
         }

@@ -17,8 +17,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
 from utils.database.encrypted import EncryptedStr
+from utils.validation import StripAndEmptyAsNone
 
-from .prompt_check import _KEY_PATTERN, MAX_CRITERIA, unique_keys
+from .prompt_check import _KEY_PATTERN, MAX_CRITERIA, check_api_base, unique_keys
 from .utils import AutoDatetime
 
 # What an exclusion stands for in the published flags and `archived_reason`.
@@ -32,13 +33,17 @@ DEFAULT_THRESHOLD = 0.5
 DEFAULT_EXCLUSION_THRESHOLD = 0.3
 
 FIELDS = {
+    "api_base": {
+        "title": "API address",
+        "description": "An OpenAI-compatible API, e.g. https://api.edenai.run/v3 for Eden AI. With the key left empty too, the analysis uses the message check's address and key.",
+    },
     "model": {
         "title": "Decision model",
-        "description": "A decision model from OpenRouter. Empty, no conversation is analysed or published.",
+        "description": "A model from the provider at the API address. Empty, no conversation is analysed or published.",
     },
     "api_key": {
-        "title": "OpenRouter API key",
-        "description": "Left empty, the analysis uses the message check's key, then OPENROUTER_API_KEY.",
+        "title": "API key",
+        "description": "The key for the API address. With the address left empty too, the analysis uses the message check's address and key.",
     },
     "description": {
         "title": "Instance description",
@@ -148,7 +153,16 @@ CategoryThreshold = Annotated[float, Field(ge=0, le=1, **FIELDS["category_thresh
 LanguageThreshold = Annotated[float, Field(ge=0, le=1, **FIELDS["language_threshold"])]
 
 
+ApiBase = Annotated[
+    str | None,
+    StripAndEmptyAsNone,
+    AfterValidator(check_api_base),
+    Field(**FIELDS["api_base"]),
+]
+
+
 class DatasetCheckBase(SQLModel):
+    api_base: ApiBase = None
     model: Annotated[
         str,
         Field(
@@ -165,7 +179,7 @@ class DatasetCheck(DatasetCheckBase, table=True):
     __tablename__ = "dataset_check"
 
     id: int = Field(default=1, primary_key=True)
-    # Overrides the prompt check's key, then OPENROUTER_API_KEY. Reads as an
+    # Overrides the prompt check's key, then the environment's. Reads as an
     # UnreadableSecret, not a str, when no configured key opens it.
     api_key: str | None = Field(default=None, sa_type=EncryptedStr)
     description: Description = ""
@@ -196,7 +210,7 @@ class DatasetCheckPublic(DatasetCheckBase):
     criteria: list[DatasetCheckCriterion]
     category_threshold: float
     language_threshold: float
-    # No key here, on the prompt check or in OPENROUTER_API_KEY.
+    # No key here, on the prompt check or in the environment.
     no_api_key: bool = False
     no_model: bool = False
     updated_at: str

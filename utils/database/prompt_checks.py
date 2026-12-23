@@ -6,6 +6,7 @@ from typing import NamedTuple
 from sqlmodel import col, func, select
 
 from backend.config import settings
+from utils.database.encrypted import UnreadableSecret
 from utils.database.models.prompt_check import (
     DEFAULT_CRITERIA,
     PromptCheck,
@@ -16,6 +17,7 @@ from utils.storage.redis import (
     REDIS_CHECK_FAILURES_KEY,
     REDIS_CHECK_KEY_REJECTED_KEY,
     REDIS_CHECK_NO_CREDITS_KEY,
+    REDIS_CHECK_REFUSALS_KEY,
     REDIS_CHECK_WARNINGS_KEY,
     REDIS_PROMPT_CHECK_KEY,
     get_redis_client,
@@ -61,6 +63,26 @@ def conversation_caps(check: PromptCheck) -> ConversationCaps:
     )
 
 
+def decision_api_key(
+    stored: str | UnreadableSecret | None, api_base: str | None
+) -> str | UnreadableSecret | None:
+    """The stored key, else OPENROUTER_API_KEY on OpenRouter only: the
+    environment's key is never sent to another provider."""
+    if stored:
+        return stored
+    return None if api_base else settings.OPENROUTER_API_KEY or None
+
+
+def forget_key_on_new_address(patch: dict, stored_base: str | None) -> dict:
+    """A key belongs to the address it was typed for. When a save moves the
+    check to another address without a new key, drop the stored one rather
+    than send it to the new provider."""
+    moved = "api_base" in patch and (patch["api_base"] or None) != (stored_base or None)
+    if moved and "api_key" not in patch:
+        return patch | {"api_key": None}
+    return patch
+
+
 @redis_cache(REDIS_PROMPT_CHECK_KEY)
 async def get_prompt_check() -> PromptCheck:
     if not settings.COMPARIA_DB_URI:
@@ -75,6 +97,7 @@ async def update_prompt_check(patch: dict, updated_by: uuid.UUID) -> PromptCheck
         if not row:
             row = PromptCheck(id=1, criteria=[dict(c) for c in DEFAULT_CRITERIA])
 
+        patch = forget_key_on_new_address(patch, row.api_base)
         for key, value in patch.items():
             setattr(row, key, value)
         row.updated_at = datetime.now()
@@ -124,6 +147,10 @@ def get_warnings_shown() -> int:
 
 def get_consecutive_failures() -> int:
     return _read_counter(REDIS_CHECK_FAILURES_KEY, "consecutive failures")
+
+
+def get_consecutive_refusals() -> int:
+    return _read_counter(REDIS_CHECK_REFUSALS_KEY, "consecutive refusals")
 
 
 def is_key_rejected() -> bool:
