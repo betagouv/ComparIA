@@ -1,7 +1,7 @@
 """add check api base
 
 Revision ID: 0e694ca8dc6b
-Revises: c5e2a9d7f413
+Revises: b8d4f1a6c3e2
 Create Date: 2026-12-15 17:49:54.327628
 
 """
@@ -14,7 +14,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "0e694ca8dc6b"
-down_revision: Union[str, Sequence[str], None] = "c5e2a9d7f413"
+down_revision: Union[str, Sequence[str], None] = "b8d4f1a6c3e2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
