@@ -1,13 +1,19 @@
 import { render, screen } from '@testing-library/svelte'
+import { createRawSnippet } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import AdminError from './(admin)/+error.svelte'
+import ActivityLayout from './(admin)/admin/activite/+layout.svelte'
 import RootError from './+error.svelte'
 import Login from './login/+page.svelte'
 
 // The Instance is served under /fr: every link and image an Instance renders
 // has to carry the prefix.
 const mocks = vi.hoisted(() => ({
-  pageState: { status: 404, url: new URL('http://localhost/fr/login') },
+  pageState: {
+    status: 404,
+    url: new URL('http://localhost/fr/login'),
+    params: {} as Record<string, string>
+  },
   authContext: {
     user: null,
     config: {
@@ -67,6 +73,18 @@ describe('links and images under an Instance path', () => {
     expect(container.querySelector('img[src$="/orgs/comparia.png"]')).toHaveAttribute(
       'src',
       '/fr/orgs/comparia.png'
+    )
+  })
+
+  it('keeps the activity tabs on the Instance, with the shared filters', () => {
+    mocks.pageState.url = new URL('http://localhost/fr/admin/activite/apercu?period=7d')
+    mocks.pageState.params = { id: '1' }
+    const children = createRawSnippet(() => ({ render: () => '<p></p>' }))
+    render(ActivityLayout, { data: { voteTags: [] }, children } as never)
+
+    expect(screen.getByRole('link', { name: 'Conversations' })).toHaveAttribute(
+      'href',
+      '/fr/admin/activite/conversations?period=7d'
     )
   })
 })
