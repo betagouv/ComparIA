@@ -75,7 +75,8 @@
   --brand-primary-soft: #e6e6fd;
   --brand-primary-soft-hover: #dadafc;
   --brand-primary-soft-active: #cdcdfb;
-  --brand-primary-softest: #f4f4fe;
+  --brand-primary-softer: #f3f3fe;
+  --brand-primary-softest: #f7f7fe;
   --brand-toggle-track: url("data:image/svg+xml;charset=utf-8,%3Csvg width='40' stroke='%236464F3' height='24' viewBox='0 0 40 24' fill='transparent' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='.5' y='.5' width='39' height='23' rx='11.5'/%3E%3C/svg%3E");
   --brand-toggle-track-checked: url("data:image/svg+xml;charset=utf-8,%3Csvg width='40' stroke='%236464F3' height='24' viewBox='0 0 40 24' fill='%236464F3' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='.5' y='.5' width='39' height='23' rx='11.5'/%3E%3C/svg%3E");
   --brand-toggle-check: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%236464F3' d='m10 15.17 9.2-9.2 1.4 1.42L10 18l-6.36-6.36 1.4-1.42z'/%3E%3C/svg%3E");
@@ -127,11 +128,13 @@
   --outline-color: var(--brand-primary);
 
   /* CUSTOM */
+  --cg-sidebar: #fafafa;
   --cg-very-light-grey: #fcfcfd;
   --cg-light-grey: #f3f5f9;
   --cg-very-light-blue: var(--brand-primary-softest);
   --cg-green: #58b77d;
-  --cg-purple: #a96afe;
+  --cg-bot-a: #ffcc00;
+  --cg-bot-b: var(--brand-secondary);
   --cg-orange: var(--brand-secondary);
   --blue-ecume-925-125: var(--brand-primary-soft);
   --blue-ecume-975-75: var(--brand-primary-softest);
@@ -155,6 +158,7 @@
   --brand-primary-soft: #181828;
   --brand-primary-soft-hover: #24243c;
   --brand-primary-soft-active: #31314f;
+  --brand-primary-softer: #181828;
   --brand-primary-softest: #0b0b11;
   --brand-toggle-track: url("data:image/svg+xml;charset=utf-8,%3Csvg width='40' stroke='%239898F8' height='24' viewBox='0 0 40 24' fill='transparent' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='.5' y='.5' width='39' height='23' rx='11.5'/%3E%3C/svg%3E");
   --brand-toggle-track-checked: url("data:image/svg+xml;charset=utf-8,%3Csvg width='40' stroke='%239898F8' height='24' viewBox='0 0 40 24' fill='%239898F8' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='.5' y='.5' width='39' height='23' rx='11.5'/%3E%3C/svg%3E");
@@ -204,6 +208,9 @@
   --cg-blue-france-main-525-active: var(--brand-primary-active);
 
   /* CUSTOM */
+  --cg-sidebar: #121214;
+  /* The dark secondary defaults to the yellow of model A. */
+  --cg-bot-b: #f98a55;
   --cg-very-light-grey: #0a0a0b;
   --cg-light-grey: #1c1e22;
   --cg-very-light-blue: var(--brand-primary-softest);

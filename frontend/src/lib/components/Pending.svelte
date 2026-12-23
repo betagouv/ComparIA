@@ -33,12 +33,12 @@
   }
 
   .disc.left {
-    background-color: var(--cg-orange);
+    background-color: var(--cg-bot-b);
     animation: animate-left 1.5s infinite ease-in-out;
   }
 
   .disc.right {
-    background-color: var(--cg-purple);
+    background-color: var(--cg-bot-a);
     animation: animate-right 1.5s infinite ease-in-out;
   }
 

@@ -92,7 +92,7 @@
 </script>
 
 <div
-  class="lg:fixed lg:inset-0 lg:w-full lg:h-[100dvh] lg:overflow-hidden lg:bg-very-light-primary! lg:flex min-h-screen"
+  class="lg:fixed lg:inset-0 lg:w-full lg:h-[100dvh] lg:overflow-hidden lg:bg-[--cg-sidebar]! lg:flex min-h-screen"
 >
   <NavBar {navLinks} isAdmin />
 
