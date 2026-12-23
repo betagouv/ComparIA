@@ -133,7 +133,8 @@
   --cg-light-grey: #f3f5f9;
   --cg-very-light-blue: var(--brand-primary-softest);
   --cg-green: #58b77d;
-  --cg-purple: #a96afe;
+  --cg-bot-a: #ffcc00;
+  --cg-bot-b: var(--brand-secondary);
   --cg-orange: var(--brand-secondary);
   --blue-ecume-925-125: var(--brand-primary-soft);
   --blue-ecume-975-75: var(--brand-primary-softest);
@@ -208,6 +209,8 @@
 
   /* CUSTOM */
   --cg-sidebar: #121214;
+  /* The dark secondary defaults to the yellow of model A. */
+  --cg-bot-b: #f98a55;
   --cg-very-light-grey: #0a0a0b;
   --cg-light-grey: #1c1e22;
   --cg-very-light-blue: var(--brand-primary-softest);
