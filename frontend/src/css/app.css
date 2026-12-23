@@ -262,6 +262,11 @@ h6,
 .platform-name {
   font-family: var(--instance-heading-font, Marianne, arial, sans-serif);
 }
+/* Headings inside cards read as labels, so they take the text font. */
+.card-title {
+  font-family: var(--instance-text-font, Marianne, arial, sans-serif);
+  font-weight: 700;
+}
 
 html,
 body {
