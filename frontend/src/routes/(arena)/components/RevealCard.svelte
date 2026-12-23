@@ -242,7 +242,7 @@
 <div class="cg-border bg-white p-5 md:p-7 md:pb-10 flex h-full flex-col">
   <div>
     <h2
-      class="fr-h6 mb-4! text-dark-grey! gap-2 flex items-start"
+      class="card-title fr-h6 mb-4! text-dark-grey! gap-2 flex items-start"
       style="min-height: {Math.max(40, modelTitleHeight)}px"
     >
       <AILogo
@@ -301,7 +301,7 @@
   </div>
 
   <div class="mt-8 cg-border rounded-sm! bg-light-grey p-3 pb-5">
-    <h3 class="text-sm! mb-1! gap-1 mt-auto! flex flex-wrap items-center text-left!">
+    <h3 class="card-title text-sm! mb-1! gap-1 mt-auto! flex flex-wrap items-center text-left!">
       <!-- Wraps: this label is 5 characters in French and 32 in Swedish. -->
       <span class="text-dark-grey! font-bold">{m['reveal.impacts.title']()}</span>
       <Dropdown

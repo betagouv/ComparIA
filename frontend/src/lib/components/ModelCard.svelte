@@ -29,7 +29,7 @@
   <div class="fr-card__body">
     <div class="fr-card__content px-3! pt-3!">
       <h3
-        class="fr-card__title fr-text--sm mb-4! leading-normal! font-normal! text-dark-grey gap-2 flex items-center text-[14px]!"
+        class="card-title fr-card__title fr-text--sm mb-4! leading-normal! font-normal! text-dark-grey gap-2 flex items-center text-[14px]!"
       >
         <AILogo
           logo={model.lab.logo}

@@ -94,7 +94,7 @@
     <a
       {...homepageLinkProps}
       title={m['header.homeTitle']({ platformName })}
-      class="font-bold text-lg text-[--text-title-grey]"
+      class="platform-name font-bold text-lg text-[--text-title-grey]"
     >
       {platformName}
     </a>

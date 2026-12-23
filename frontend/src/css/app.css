@@ -40,6 +40,7 @@
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/400-italic.css';
 @import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';
 @import '@fontsource/source-sans-3/400.css';
 @import '@fontsource/source-sans-3/400-italic.css';
@@ -56,6 +57,7 @@
 @import '@fontsource/aleo/400-italic.css';
 @import '@fontsource/aleo/500.css';
 @import '@fontsource/aleo/700.css';
+@import '@fontsource/aleo/800.css';
 
 /* DSFR italicises placeholders; the italic face is 44 KB and nothing else uses it. */
 .fr-input::placeholder,
@@ -258,8 +260,35 @@ h6,
 .fr-display--sm,
 .fr-display--md,
 .fr-display--lg,
-.fr-display--xl {
+.fr-display--xl,
+.platform-name {
   font-family: var(--instance-heading-font, Marianne, arial, sans-serif);
+}
+/* Not h1, nor the platform name: they stay at 700, as on the landing page. */
+h2,
+h3,
+h4,
+h5,
+h6,
+.fr-modal__title {
+  font-weight: var(--instance-heading-weight, 700);
+}
+.fr-h1,
+.fr-h2,
+.fr-h3,
+.fr-h4,
+.fr-h5,
+.fr-h6 {
+  /* DSFR sets these with !important. */
+  font-weight: var(--instance-heading-weight, 700) !important;
+}
+.fr-btn {
+  font-weight: var(--instance-button-weight, 500);
+}
+/* Headings inside cards read as labels, so they take the text font. */
+.card-title {
+  font-family: var(--instance-text-font, Marianne, arial, sans-serif);
+  font-weight: 700;
 }
 
 html,

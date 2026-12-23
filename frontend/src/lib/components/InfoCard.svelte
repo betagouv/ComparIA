@@ -100,7 +100,7 @@
   <div class={['gap-1 flex', { 'items-start': size === 'xs' }]}>
     <svelte:element
       this={titleTag}
-      class={['gap-1 font-normal mb-0! p-0! min-w-0 flex', classes.title, titleClass]}
+      class={['card-title gap-1 font-normal! mb-0! p-0! min-w-0 flex', classes.title, titleClass]}
     >
       <Icon {icon} size={classes.iconSize} block class={size !== 'xxs' ? iconClass : undefined} />
       {title}

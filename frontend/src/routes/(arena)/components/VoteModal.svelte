@@ -37,7 +37,7 @@
           <div class="gap-4 flex items-start">
             <img src={reason.src} alt="" width="55" height="55" />
             <div>
-              <h3 class="text-sm! mb-1!">{reason.title}</h3>
+              <h3 class="card-title text-sm! mb-1!">{reason.title}</h3>
               <p class="text-xs! text-grey mb-0!">{reason.desc}</p>
             </div>
           </div>
