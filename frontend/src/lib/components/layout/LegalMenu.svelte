@@ -83,7 +83,7 @@
       padding: 0.5rem 1rem;
       font-size: 1rem;
       line-height: 1.5rem;
-      font-weight: 500;
+      font-weight: var(--instance-button-weight, 500);
       color: var(--text-default-grey);
 
       /* On desktop the translate button compacts, so does this one */

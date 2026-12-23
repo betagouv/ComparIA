@@ -8,7 +8,7 @@
   import { getAuthContext } from '$lib/auth.svelte'
   import { api } from '$lib/fastapi-client'
   import type { AppSettingsPublic } from '$lib/generated/admin'
-  import { FONTS, fontFamily } from '$lib/fonts'
+  import { FONTS, fontFamily, headingWeight } from '$lib/fonts'
   import { getVotesContext } from '$lib/global.svelte'
   import { useToast } from '$lib/helpers/useToast.svelte'
   import { m } from '$lib/i18n/messages'
@@ -309,7 +309,11 @@
         {/if}
       </p>
       <div class="p-4 rounded-sm bg-[--background-alt-grey]">
-        <p class="fr-h5 mb-2!" style:font-family={fontFamily(form.form.heading_font)}>
+        <p
+          class="fr-h5 mb-2!"
+          style:font-family={fontFamily(form.form.heading_font)}
+          style:--instance-heading-weight={headingWeight(form.form.heading_font)}
+        >
           {m['admin.settings.customization.fonts.sampleHeading']()}
         </p>
         <p class="mb-0!" style:font-family={fontFamily(form.form.text_font)}>
