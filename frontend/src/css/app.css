@@ -128,6 +128,7 @@
   --outline-color: var(--brand-primary);
 
   /* CUSTOM */
+  --cg-sidebar: #fafafa;
   --cg-very-light-grey: #fcfcfd;
   --cg-light-grey: #f3f5f9;
   --cg-very-light-blue: var(--brand-primary-softest);
@@ -206,6 +207,7 @@
   --cg-blue-france-main-525-active: var(--brand-primary-active);
 
   /* CUSTOM */
+  --cg-sidebar: #121214;
   --cg-very-light-grey: #0a0a0b;
   --cg-light-grey: #1c1e22;
   --cg-very-light-blue: var(--brand-primary-softest);
