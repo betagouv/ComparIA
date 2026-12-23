@@ -258,7 +258,8 @@ h6,
 .fr-display--sm,
 .fr-display--md,
 .fr-display--lg,
-.fr-display--xl {
+.fr-display--xl,
+.platform-name {
   font-family: var(--instance-heading-font, Marianne, arial, sans-serif);
 }
 
