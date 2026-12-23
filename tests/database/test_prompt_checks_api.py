@@ -469,14 +469,14 @@ def test_the_model_list_comes_from_the_saved_api_address(
 
     def handler(request: httpx.Request) -> httpx.Response:
         asked.append(request.url)
-        return httpx.Response(200, json={"data": [{"id": "~gpt-sol-latest"}]})
+        return httpx.Response(200, json={"data": [{"id": "decision-1"}]})
 
     serve_models(monkeypatch, handler, api_base="https://api.edenai.run/v3")
 
     models = asyncio.run(pc_admin_module.read_prompt_check_models())
 
-    assert str(asked[0]) == "https://api.edenai.run/v3/models"
-    assert [m.id for m in models] == ["~gpt-sol-latest"]
+    assert str(asked[0]) == "https://api.edenai.run/v3/alpha/decisions/models"
+    assert [m.id for m in models] == ["decision-1"]
 
 
 def test_the_model_list_is_empty_when_openrouter_is_down(
