@@ -112,6 +112,7 @@ export type BrandTokens = {
   primarySoft: string
   primarySoftHover: string
   primarySoftActive: string
+  primarySofter: string
   primarySoftest: string
   secondary: string
   secondaryText: string
@@ -143,7 +144,9 @@ export function createBrandTokens(
     primarySoft: mix(safePrimary, surfaceTarget, 0.84),
     primarySoftHover: mix(safePrimary, surfaceTarget, 0.76),
     primarySoftActive: mix(safePrimary, surfaceTarget, 0.68),
-    primarySoftest: mix(safePrimary, surfaceTarget, 0.93),
+    // The design system's primary-100 and primary-50 on light surfaces.
+    primarySofter: mix(safePrimary, surfaceTarget, isDark ? 0.84 : 0.92),
+    primarySoftest: mix(safePrimary, surfaceTarget, isDark ? 0.93 : 0.95),
     secondary: safeSecondary,
     secondaryText: textColorWithContrast(safeSecondary, isDark ? '#161616' : '#FFFFFF'),
     // The ranking classes are one scale, so they get one hue: the primary at
@@ -173,6 +176,7 @@ function cssVariables(tokens: BrandTokens): string {
     `--brand-primary-soft:${tokens.primarySoft}`,
     `--brand-primary-soft-hover:${tokens.primarySoftHover}`,
     `--brand-primary-soft-active:${tokens.primarySoftActive}`,
+    `--brand-primary-softer:${tokens.primarySofter}`,
     `--brand-primary-softest:${tokens.primarySoftest}`,
     `--brand-toggle-track:${toggleTrack}`,
     `--brand-toggle-track-checked:${toggleTrackChecked}`,

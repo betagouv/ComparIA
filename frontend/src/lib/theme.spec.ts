@@ -65,6 +65,8 @@ describe('brand theme', () => {
     expect(css).toContain('@media (prefers-color-scheme:dark)')
     expect(css).toContain('--brand-primary:#112233')
     expect(css).toContain('--brand-primary-soft:#D9DCDE')
+    expect(css).toContain('--brand-primary-softer:#ECEDEF')
+    expect(css).toContain('--brand-primary-softest:#F3F4F5')
     expect(css).toContain('--brand-primary-soft-hover:#C6CACE')
     expect(css).toContain('--brand-primary-soft-active:#B3B8BE')
     expect(css).toContain('--brand-toggle-track:url("data:image/svg+xml')

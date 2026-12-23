@@ -35,6 +35,7 @@ export default defineConfig({
       black: 'var(--grey-0-1000)',
       primary: 'var(--blue-france-main-525)',
       'light-primary': 'var(--brand-primary-soft)',
+      'lighter-primary': 'var(--brand-primary-softer)',
       'very-light-primary': 'var(--brand-primary-softest)',
       secondary: 'var(--brand-secondary)',
       'secondary-text': 'var(--brand-secondary-text)',
