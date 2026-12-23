@@ -132,6 +132,10 @@ KEY_REJECTED_STATUS = frozenset({401, 403})
 # otherwise five such messages would switch the check off for everyone.
 CHAT_KEY_REJECTED_STATUS = frozenset({401})
 CHAT_REFUSED_STATUS = 403
+# It answers 400 when its content filter turns a message down, like it does for
+# a bad request: only the text tells them apart.
+CONTENT_REJECTED_STATUS = 400
+CONTENT_REJECTED_TEXT = "Content rejected"
 # Out of credits, on the account or the key's own limit: the provider is up,
 # our budget is not, so this is not an outage either.
 NO_CREDITS_STATUS = 402
@@ -410,10 +414,11 @@ def caused_by_message(e: Exception, api_base: str | None) -> bool:
     """Whether the message being checked, not the provider, made the call fail."""
     if isinstance(e, ChatRefused):
         return True
-    return (
-        api_base is not None
-        and isinstance(e, httpx.HTTPStatusError)
-        and e.response.status_code == CHAT_REFUSED_STATUS
+    if api_base is None or not isinstance(e, httpx.HTTPStatusError):
+        return False
+    return e.response.status_code == CHAT_REFUSED_STATUS or (
+        e.response.status_code == CONTENT_REJECTED_STATUS
+        and CONTENT_REJECTED_TEXT in e.response.text
     )
 
 

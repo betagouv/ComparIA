@@ -1358,3 +1358,22 @@ def test_only_eden_ai_addresses_use_its_decisions_api():
     assert checks.eden_decisions_url(CHAT_API) is None
     assert checks.eden_decisions_url("https://notedenai.run/v3") is None
     assert checks.eden_decisions_url("https://edenai.run.example.com/v3") is None
+
+
+@pytest.mark.parametrize(
+    "text, paused",
+    [
+        ("Content rejected due to the violation of: self-harm.", False),
+        ("Unknown model.", True),
+    ],
+)
+def test_only_a_filtered_message_is_kept_out_of_the_outage_count(text, paused):
+    """Else five such messages would switch the check off for everyone."""
+    redis = FakeRedis()
+    for _ in range(checks.OUTAGE_AFTER_FAILURES):
+        run_on_eden(
+            config(criminal=(0.5, "block")),
+            lambda request: httpx.Response(400, json={"error": {"message": text}}),
+            redis=redis,
+        )
+    assert bool(redis.exists(checks.REDIS_CHECK_PAUSED_KEY)) is paused
