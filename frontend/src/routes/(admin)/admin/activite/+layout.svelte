@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import type { ResolvedPathname } from '$app/types'
   import TabNav from '$components/dsfr/TabNav.svelte'
@@ -26,7 +27,7 @@
       }
     ].map((link) => ({
       ...link,
-      href: withQuery(`/admin/activite/${link.id}`, shared) as ResolvedPathname
+      href: withQuery(resolve(`/admin/activite/${link.id}`), shared) as ResolvedPathname
     }))
   )
 </script>
