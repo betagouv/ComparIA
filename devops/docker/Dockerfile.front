@@ -1,5 +1,5 @@
 # Multi-stage build optimisé avec buildx
-FROM public.ecr.aws/docker/library/node:26@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff AS builder
+FROM mirror.gcr.io/library/node:26@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff AS builder
 
 WORKDIR /app
 RUN npm install -g yarn@1.22.22
@@ -16,7 +16,7 @@ ENV INSTANCE_PATH_PLACEHOLDER=/__INSTANCE_PATH__
 
 RUN yarn build && yarn install --production --ignore-scripts
 
-FROM public.ecr.aws/docker/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime
+FROM mirror.gcr.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime
 WORKDIR /app
 
 # Copier le build et les dépendances de production. The image already ships
