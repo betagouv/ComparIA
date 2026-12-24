@@ -1131,6 +1131,7 @@ def test_an_old_token_without_a_record_is_still_accepted():
 
 
 EDEN = "https://api.edenai.run/v3"
+CHAT_API = "https://llm.example.com/v1"
 
 
 class FakeChat:
@@ -1168,7 +1169,7 @@ def on_chat_api(chat: FakeChat):
 
 
 def run_on_chat_api(check, chat: FakeChat, redis=None):
-    check.api_base, check.api_key = EDEN, "eden-key"
+    check.api_base, check.api_key = CHAT_API, "chat-key"
 
     async def get_prompt_check():
         return check
@@ -1188,8 +1189,8 @@ def test_a_chat_api_scores_every_criterion_in_one_call():
     assert result.decision == "blocked"
     assert result.scores == {"criminal": 0.9, "pii": 0.0}
     (request,) = chat.requests
-    assert str(request.url) == f"{EDEN}/chat/completions"
-    assert request.headers["authorization"] == "Bearer eden-key"
+    assert str(request.url) == f"{CHAT_API}/chat/completions"
+    assert request.headers["authorization"] == "Bearer chat-key"
     body = json.loads(request.content)
     assert body["model"] == MODEL
     assert body["messages"][1] == {"role": "user", "content": "bonjour"}
@@ -1222,9 +1223,9 @@ def test_a_guardrail_refusal_on_the_chat_api_is_not_a_refused_key():
 def test_decision_models_are_listed_from_the_chat_api():
     chat = FakeChat()
     with on_chat_api(chat):
-        models = asyncio.run(checks.list_decision_models(EDEN))
+        models = asyncio.run(checks.list_decision_models(CHAT_API))
     assert models == [{"id": "~gpt-sol-latest", "name": "~gpt-sol-latest"}]
-    assert str(chat.requests[0].url) == f"{EDEN}/models"
+    assert str(chat.requests[0].url) == f"{CHAT_API}/models"
 
 
 def test_the_openrouter_key_is_never_sent_to_another_provider():
@@ -1316,3 +1317,63 @@ def test_web_results_the_provider_refuses_are_dropped_even_when_optional():
         fake.handler = FakeChat(statuses=[403]).handler
         kept = asyncio.run(checks.drop_flagged_results(pages))
     assert kept == []
+
+
+def run_on_eden(check, respond, base=EDEN, redis=None):
+    """The check at an Eden AI address, and the requests it sent there."""
+    check.api_base, check.api_key = base, "eden-key"
+    redis = redis or FakeRedis()
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return respond(request)
+
+    with arena(check) as fake:
+        fake.handler = handler
+        checks.get_redis_client = lambda: redis
+        return asyncio.run(checks.run_prompt_check("bonjour")), requests
+
+
+@pytest.mark.parametrize("base", [EDEN, "https://api.scw.edenai.run/v3"])
+def test_eden_ai_is_asked_on_its_decisions_api(base):
+    def respond(request):
+        answers = {"criminal": {"type": "noul", "noul": 0.9}}
+        return httpx.Response(200, json={"answers": answers})
+
+    result, requests = run_on_eden(config(criminal=(0.5, "block")), respond, base)
+
+    assert result.decision == "blocked"
+    (request,) = requests
+    assert str(request.url) == f"{base}/alpha/decisions"
+    assert request.headers["authorization"] == "Bearer eden-key"
+    body = json.loads(request.content)
+    assert body["model"] == MODEL
+    assert body["state"] == {"platform": "An arena.", "message": "bonjour"}
+    assert body["questions"]["criminal"]["type"] == "noul"
+
+
+def test_only_eden_ai_addresses_use_its_decisions_api():
+    assert checks.eden_decisions_url(None) is None
+    assert checks.eden_decisions_url(CHAT_API) is None
+    assert checks.eden_decisions_url("https://notedenai.run/v3") is None
+    assert checks.eden_decisions_url("https://edenai.run.example.com/v3") is None
+
+
+@pytest.mark.parametrize(
+    "text, paused",
+    [
+        ("Content rejected due to the violation of: self-harm.", False),
+        ("Unknown model.", True),
+    ],
+)
+def test_only_a_filtered_message_is_kept_out_of_the_outage_count(text, paused):
+    """Else five such messages would switch the check off for everyone."""
+    redis = FakeRedis()
+    for _ in range(checks.OUTAGE_AFTER_FAILURES):
+        run_on_eden(
+            config(criminal=(0.5, "block")),
+            lambda request: httpx.Response(400, json={"error": {"message": text}}),
+            redis=redis,
+        )
+    assert bool(redis.exists(checks.REDIS_CHECK_PAUSED_KEY)) is paused

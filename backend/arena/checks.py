@@ -5,8 +5,9 @@ An admin writes the criteria in the `prompt_check` table: a yes/no question
 about the prompt, what counts as yes and as no, a threshold and an action. A
 decision model answers every criterion in one call with the probability of
 yes, read next to a description of the instance. It is OpenRouter's decisions
-API, or, when the admin sets an API address, any OpenAI-compatible chat API
-(Eden AI) asked for one probability per criterion as JSON. The actions
+API, or, when the admin sets an API address, Eden AI's, which takes the same
+request, or any OpenAI-compatible chat API asked for one probability per
+criterion as JSON. The actions
 are `off` (never triggers), `log` (verdict stored only), `warn` (the user is
 asked to confirm) and `block` (the prompt is refused). A prompt takes the
 strongest action any triggered criterion asks for.
@@ -40,6 +41,7 @@ import secrets
 import time
 import uuid
 from typing import TYPE_CHECKING, Final, NamedTuple, Protocol, Sequence
+from urllib.parse import urlsplit
 
 import httpx
 import sentry_sdk
@@ -76,6 +78,8 @@ logger = logging.getLogger("languia")
 
 DECISIONS_URL: Final[str] = "https://openrouter.ai/api/alpha/decisions"
 DECISION_MODELS_URL: Final[str] = "https://openrouter.ai/api/v1/models"
+# On its regional addresses too, e.g. api.scw.edenai.run.
+EDEN_DOMAIN: Final[str] = "edenai.run"
 # Per request. A failed request is tried once more. Calls took 0.4s typically
 # and 1.1s at worst on our bench.
 DECISION_TIMEOUT: Final[float] = 4.0
@@ -128,6 +132,10 @@ KEY_REJECTED_STATUS = frozenset({401, 403})
 # otherwise five such messages would switch the check off for everyone.
 CHAT_KEY_REJECTED_STATUS = frozenset({401})
 CHAT_REFUSED_STATUS = 403
+# It answers 400 when its content filter turns a message down, like it does for
+# a bad request: only the text tells them apart.
+CONTENT_REJECTED_STATUS = 400
+CONTENT_REJECTED_TEXT = "Content rejected"
 # Out of credits, on the account or the key's own limit: the provider is up,
 # our budget is not, so this is not an outage either.
 NO_CREDITS_STATUS = 402
@@ -206,6 +214,15 @@ def key_rejected(status: int | None, api_base: str | None) -> bool:
     return status in rejected
 
 
+def eden_decisions_url(api_base: str | None) -> str | None:
+    """Eden AI's decisions API when `api_base` is one of its addresses. Its
+    decision models do not answer on the chat API."""
+    host = urlsplit(api_base or "").hostname or ""
+    if host == EDEN_DOMAIN or host.endswith(f".{EDEN_DOMAIN}"):
+        return f"{api_base}/alpha/decisions"
+    return None
+
+
 async def list_decision_models(api_base: str | None) -> list[dict[str, str]]:
     """The decision models the provider at `api_base` lists, or OpenRouter's
     when it is None, as `id` and `name`.
@@ -213,8 +230,8 @@ async def list_decision_models(api_base: str | None) -> list[dict[str, str]]:
     Empty when the provider cannot be reached: the admin field still takes any
     id typed in, so the page works without the list.
     """
-    if base := api_base:
-        url, params = f"{base}/models", {}
+    if api_base:
+        url, params = f"{eden_decisions_url(api_base) or api_base}/models", {}
     else:
         url, params = DECISION_MODELS_URL, {"output_modalities": "decisions"}
     try:
@@ -296,12 +313,13 @@ async def _post(
     base: str | None,
     rate_limit_wait: float | None = RATE_LIMIT_WAIT,
 ) -> dict[str, float]:
-    if base:
+    decisions_url = eden_decisions_url(base) if base else DECISIONS_URL
+    if decisions_url is None:
         url, body = f"{base}/chat/completions", chat_body(
             text, model, description, asked
         )
     else:
-        url, body = DECISIONS_URL, {
+        url, body = decisions_url, {
             "model": model,
             "state": {"platform": description, "message": text},
             "questions": asked,
@@ -322,7 +340,8 @@ async def _post(
         response.raise_for_status()
         break
 
-    answers = chat_answers(response.json()) if base else response.json()["answers"]
+    reply = response.json()
+    answers = reply["answers"] if decisions_url else chat_answers(reply)
     missing = set(asked) - set(answers)
     if missing:
         raise ValueError(f"No answer for {', '.join(sorted(missing))}")
@@ -395,10 +414,11 @@ def caused_by_message(e: Exception, api_base: str | None) -> bool:
     """Whether the message being checked, not the provider, made the call fail."""
     if isinstance(e, ChatRefused):
         return True
-    return (
-        api_base is not None
-        and isinstance(e, httpx.HTTPStatusError)
-        and e.response.status_code == CHAT_REFUSED_STATUS
+    if api_base is None or not isinstance(e, httpx.HTTPStatusError):
+        return False
+    return e.response.status_code == CHAT_REFUSED_STATUS or (
+        e.response.status_code == CONTENT_REJECTED_STATUS
+        and CONTENT_REJECTED_TEXT in e.response.text
     )
 
 
@@ -518,7 +538,11 @@ async def ask_model(
         async with (
             asyncio.timeout(limits.deadline),
             httpx.AsyncClient(
-                timeout=CHAT_DECISION_TIMEOUT if api_base else DECISION_TIMEOUT
+                timeout=(
+                    CHAT_DECISION_TIMEOUT
+                    if api_base and not eden_decisions_url(api_base)
+                    else DECISION_TIMEOUT
+                )
             ) as client,
         ):
 
